@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Release tag, e.g. v0.5.1-build-3.1764028800
+        description: Release tag, e.g. v0.5.1-build-3.261128.1503
         required: true
 
 jobs:

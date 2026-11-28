@@ -2,8 +2,8 @@ name: Nightly
 
 # Every night at midnight Irish time, when main has changed, it goes to the internal testers'
 # TestFlight group on all three platforms, built side by side. Its build number is the
-# project's with the Unix time after it (2.1764028800), so nothing is committed and a second
-# run the same day still works. The night gets one tag, v<version>-build-<build number>,
+# project's with the UTC date and time after it (7.261128.1503), so nothing is committed and a
+# second run the same day still works. The night gets one tag, v<version>-build-<build number>,
 # signed by arcfin-bot, and a pre-release; the last 14 are kept. A build goes on to the public
 # beta and the App Store from App Store Connect, and its release is then made a full release,
 # which keeps it and takes its screenshots (screenshots.yml).

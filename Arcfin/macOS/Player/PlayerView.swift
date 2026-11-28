@@ -248,7 +248,10 @@ struct PlayerView: View {
         .focusEffectDisabled()
         .focused($isPlayerFocused)
         .onAppear { isPlayerFocused = true }
-        .onChange(of: model.isControlsVisible) { _, visible in setMacWindowToolbarVisible(macWindow, visible) }
+        .onChange(of: model.isControlsVisible) { _, visible in
+            setMacWindowToolbarVisible(macWindow, visible)
+            if !visible { hideMacPointerOverVideo(in: macWindow) }
+        }
         // The specific-key overload (.space, .leftArrow, etc.) takes a zero-argument
         // () -> KeyPress.Result closure, unlike the characters: overload below, which takes
         // (KeyPress) -> KeyPress.Result — `{ _ in ... }` only compiles for the latter.
