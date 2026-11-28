@@ -196,6 +196,12 @@ func setMacWindowToolbarVisible(_ window: NSWindow?, _ visible: Bool) {
     window?.toolbar?.isVisible = visible
 }
 
+/// Hides the pointer with the controls, until the mouse moves; only while it's over the player.
+func hideMacPointerOverVideo(in window: NSWindow?) {
+    guard let window, window.isKeyWindow, window.frame.contains(NSEvent.mouseLocation) else { return }
+    NSCursor.setHiddenUntilMouseMoves(true)
+}
+
 // MARK: - AirPlay route picker
 
 /// AVRoutePickerView exists on macOS too, but as a plain NSView with no AVAudioSession to
