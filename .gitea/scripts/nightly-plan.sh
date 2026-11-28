@@ -5,11 +5,13 @@
 # go into $GITHUB_OUTPUT for the later jobs.
 #
 # It builds when main has commits since the last build's tag (or when forced). The build
-# number is the project's with the Unix time after it: build 2 built at 1764028800 is
-# 2.1764028800. TestFlight orders build numbers part by part, so the builds of 2 come after 1
-# and before 3, in the order they were made, nothing is committed, and a second run the same
-# day (a hotfix, or a run repeated after a failure) still gets a number Apple hasn't seen.
-# The tag is v<version>-build-<build number>, e.g. v0.5.0-build-2.1764028800.
+# number is the project's with the UTC date and time after it: build 7 built at 00:15:03 on
+# 28 Nov 2026 is 7.261128.1503. TestFlight orders build numbers part by part, so the builds of
+# 7 come after 6 and before 8, in the order they were made, nothing is committed, and a second
+# run the same day (a hotfix, or a run repeated after a failure) still gets a number Apple
+# hasn't seen. Every part stays under a million: the Google Cast SDK aborts the app at launch
+# on a longer part (it did on 4.1795651273). The tag is v<version>-build-<build number>,
+# e.g. v0.5.0-build-7.261128.1503.
 set -euo pipefail
 
 out() { echo "$1=$2" >> "$GITHUB_OUTPUT"; }
@@ -37,7 +39,8 @@ if [ "${FORCE:-false}" != true ] && [ -n "$last" ] && [ "$(git rev-list -n 1 "$l
   skip "Nothing new on main since $last."
 fi
 
-build="$base.$(date +%s)"
+now=$(date -u +%y%m%d.%H%M%S)
+build="$base.${now%%.*}.$((10#${now#*.}))"
 out run true
 out version "$version"
 out build "$build"
