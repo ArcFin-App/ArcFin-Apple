@@ -146,7 +146,8 @@ final class ScreenshotTests: XCTestCase {
         try chooseFromGoMenu("Downloads")
         #else
         try selectTab("Browse")
-        let downloads = button(startingWith: "Downloads")
+        // Browse's Downloads section: its video tile, which Music joins once songs are saved.
+        let downloads = button(startingWith: "Movies & Shows")
         try waitFor(downloads)
         press(downloads)
         #endif
