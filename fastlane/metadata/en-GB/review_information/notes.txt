@@ -11,8 +11,8 @@ What to try once signed in:
 - Films: play any of the four films (direct play, H.264). Sintel and Tears of Steel have subtitles.
 - Shows: Caminandes, three short episodes, with Next Up after the first.
 - Music: two soundtrack albums, with the music player and its visualiser.
-- Requests: the Discover tab uses Seerr, connected to the same server.
-- Arcs (iPhone and iPad): short scenes from the films in a vertical feed.
+- Requests: the Discover tab uses Seerr, connected to the same server. Posters and details there come from TMDB (themoviedb.org) through Seerr, under TMDB's API terms; Arcfin credits TMDB in Settings > Legal & Licenses. The review server has no downloader connected, so a request is recorded but nothing is fetched.
+- Arcs (iPhone and iPad): short scenes from the films and episodes in a vertical feed. Now and then it suggests a title that isn't on the server with its trailer, played in YouTube's own player, to request through Seerr.
 - Settings > Playback, Downloads, and the profile picker. Face ID / PIN lock is off by default; it's an opt-in per-profile setting, not needed to use the app.
 
 Permissions: local network (finding Jellyfin servers and Cast devices, and Set Up Nearby Device, which signs an Apple TV, iPad or Mac in from an iPhone or iPad) and location (the home Wi-Fi network's name, used only to switch between a server's local and remote address) are both optional. Declining either still leaves the app fully usable by typing a server address.

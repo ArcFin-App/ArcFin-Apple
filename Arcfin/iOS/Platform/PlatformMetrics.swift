@@ -37,6 +37,8 @@ enum PlatformMetrics {
     /// Always Ask Who's Watching (#688) is for a TV shared by several people.
     static let asksWhoIsWatching = false
     static let licensePlatform = "iOS"
+    /// Height of a data source's logo, such as TMDB's, in Legal & Licenses.
+    static let sourceLogoHeight: CGFloat = 16
     /// Where the downloaded legal texts and licences are kept between launches.
     static let keptFilesDirectory: FileManager.SearchPathDirectory = .applicationSupportDirectory
     static let descriptionMaxWidth: CGFloat = 720
