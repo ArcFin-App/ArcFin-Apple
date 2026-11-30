@@ -3,9 +3,11 @@
 import XCTest
 
 /// Captures the main screens for a release's screenshots. screenshots.yml runs it when a
-/// build's release is made a full release and attaches the result to that release. It signs in to Jellyfin's public demo
-/// server and opens the first item it finds, since the demo library changes; if the server
-/// can't be reached, every test skips.
+/// build's release is made a full release and attaches the result to that release. It signs in
+/// to the server in ARCFIN_SCREENSHOT_SERVER, _USER and _PASSWORD (xcodebuild passes them on
+/// from TEST_RUNNER_ARCFIN_SCREENSHOT_*; CI uses the App Review server, whose media is freely
+/// licensed), or Jellyfin's public demo server without them. It opens the first item it finds,
+/// since the demo library changes; if the server can't be reached, every test skips.
 ///
 /// Each screen is its own test with a fresh launch, so one that can't be reached doesn't
 /// stop the rest. UI tests need XCTest: Swift Testing can't drive an app.
@@ -13,6 +15,10 @@ final class ScreenshotTests: XCTestCase {
     private var app: XCUIApplication!
     /// Set when the test turns the device, whose screen captures then need turning back.
     private var turned = false
+    private static let environment = ProcessInfo.processInfo.environment
+    private static let usesReviewServer = !(environment["ARCFIN_SCREENSHOT_SERVER"] ?? "").isEmpty
+    /// The review server calls its film library Films; the demo server, Movies.
+    private static let filmLibrary = usesReviewServer ? "Films" : "Movies"
 
     override func setUpWithError() throws {
         continueAfterFailure = false
@@ -28,14 +34,21 @@ final class ScreenshotTests: XCTestCase {
             "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
             "-bottomNavActive", "home,browse,stats",
             "-libraryScreensaverEnabled", "NO",
+            // Seerr's posters and trailers come from TMDB and YouTube; App Store screenshots
+            // show only the server's own media.
+            "-seerrDiscoverEnabled", "NO",
+            "-heroVideoBackdropsEnabled", "NO",
         ]
+        for key in ["ARCFIN_SCREENSHOT_SERVER", "ARCFIN_SCREENSHOT_USER", "ARCFIN_SCREENSHOT_PASSWORD"] {
+            app.launchEnvironment[key] = Self.environment[key]
+        }
         #if os(macOS)
         // Only this app: the system appearance belongs to whoever's Mac this runs on.
         app.launchArguments += ["-AppleInterfaceStyle", "Dark"]
         #endif
         app.launch()
         guard shelfItem("recentlyAddedMovies").waitForExistence(timeout: 60) else {
-            throw XCTSkip("The demo server didn't load")
+            throw XCTSkip("The server didn't load")
         }
     }
 
@@ -100,7 +113,7 @@ final class ScreenshotTests: XCTestCase {
 
     @MainActor
     func test06Library() throws {
-        try openLibrary("Movies")
+        try openLibrary(Self.filmLibrary)
         try waitFor(app.descendants(matching: .any)["library.grid"].buttons.firstMatch)
         settle()
         capture("06-library")
@@ -113,14 +126,14 @@ final class ScreenshotTests: XCTestCase {
         let field = app.searchFields.firstMatch
         try waitFor(field)
         XCUIRemote.shared.press(.down)
-        field.typeText("night")
+        field.typeText(Self.searchText)
         #elseif os(macOS)
         try selectTab("Browse")
         try waitFor(app.searchFields.firstMatch)
         // Clicking the toolbar field doesn't give it keyboard focus; Edit › Find… does.
         app.typeKey("f", modifierFlags: .command)
         sleep(1)
-        app.typeText("night\n")
+        app.typeText(Self.searchText + "\n")
         #else
         try selectTab("Browse")
         let field = app.searchFields.firstMatch
@@ -133,7 +146,7 @@ final class ScreenshotTests: XCTestCase {
         try waitFor(field)
         field.tap()
         // Return dismisses the keyboard, which would cover the results.
-        field.typeText("night\n")
+        field.typeText(Self.searchText + "\n")
         #endif
         settle(seconds: 4)
         capture("07-search")
@@ -179,6 +192,9 @@ final class ScreenshotTests: XCTestCase {
         capture("11-profiles")
     }
 
+    /// Finds several titles on either server.
+    private static let searchText = usesReviewServer ? "dream" : "night"
+
     // MARK: - Navigation
 
     private func shelfItem(_ shelf: String) -> XCUIElement {
@@ -196,7 +212,7 @@ final class ScreenshotTests: XCTestCase {
         #if os(macOS)
         // Home's shelves come in a different order each launch, and a test can't scroll the
         // Mac's Home page down to one, so the Mac opens the first movie in the library.
-        try openLibrary("Movies")
+        try openLibrary(Self.filmLibrary)
         let movie = app.descendants(matching: .any)["library.grid"].buttons.firstMatch
         try waitFor(movie)
         press(movie)
@@ -207,12 +223,12 @@ final class ScreenshotTests: XCTestCase {
     }
 
     /// The demo's short films are over before the player is captured, so the player opens
-    /// one of its feature films when there is one.
+    /// one of its feature films when there is one; on the review server, the longest film.
     private func openFeatureFilm() throws {
-        try openLibrary("Movies")
+        try openLibrary(Self.filmLibrary)
         let grid = app.descendants(matching: .any)["library.grid"]
         try waitFor(grid.buttons.firstMatch)
-        let film = ["Night of the Living Dead", "Dracula", "King Lear", "Sahara"]
+        let film = ["Night of the Living Dead", "Dracula", "King Lear", "Sahara", "Sintel"]
             .lazy
             .map { grid.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", $0)).firstMatch }
             .first { $0.exists } ?? grid.buttons.firstMatch

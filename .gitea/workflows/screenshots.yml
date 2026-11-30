@@ -56,6 +56,13 @@ jobs:
       # MAC_SCREENSHOTS repository variable is true.
       - name: Screenshots
         if: env.SKIP != 'true' && (env.PLATFORM != 'macOS' || vars.MAC_SCREENSHOTS == 'true')
+        # The App Review server: freely licensed media we control. xcodebuild hands
+        # TEST_RUNNER_* to the tests without the prefix. Without the password secret the tests
+        # fall back to Jellyfin's demo server.
+        env:
+          TEST_RUNNER_ARCFIN_SCREENSHOT_SERVER: ${{ secrets.ARCFIN_REVIEW_PASSWORD != '' && 'https://arcfin-review.psmattas.com' || '' }}
+          TEST_RUNNER_ARCFIN_SCREENSHOT_USER: appreview
+          TEST_RUNNER_ARCFIN_SCREENSHOT_PASSWORD: ${{ secrets.ARCFIN_REVIEW_PASSWORD }}
         run: .gitea/scripts/release-screenshots.sh "$PLATFORM" "$RUNNER_TEMP/screenshots-$PLATFORM.zip"
 
       - name: Attach
