@@ -1,0 +1,1 @@
+在 iPhone、iPad、Mac 和 Apple TV 上使用你自己的 Jellyfin 服务器：电影、剧集、音乐和电视直播，支持下载、AirPlay、Google Cast 和观影派对。

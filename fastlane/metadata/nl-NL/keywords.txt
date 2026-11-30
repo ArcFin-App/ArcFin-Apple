@@ -1,0 +1,1 @@
+mediaserver,streaming,zelf hosten,NAS,offline,videospeler,films,series,thuisbioscoop,ondertitels

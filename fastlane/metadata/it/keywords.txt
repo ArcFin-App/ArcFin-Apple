@@ -1,0 +1,1 @@
+media server,streaming,self-hosted,NAS,offline,lettore video,film,serie TV,home theater,sottotitoli
