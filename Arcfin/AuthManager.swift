@@ -205,13 +205,20 @@ final class AuthManager {
     }
 
     #if DEBUG
-    /// For the screenshot UI test: Jellyfin's public demo server, so the run needs no account
-    /// or secrets. Kept in memory and never falls back to stored profiles, so a run on a Mac
-    /// leaves that Mac's own sign-ins alone and can't capture its library. If the demo server
-    /// can't be reached the app stays on the sign-in screen and the test skips.
+    /// For the screenshot UI test: the server the test passes in ARCFIN_SCREENSHOT_SERVER,
+    /// _USER and _PASSWORD (CI's is the App Review server, whose media is freely licensed), or
+    /// Jellyfin's public demo server when there's none, so a local run needs no secrets. Kept
+    /// in memory and never falls back to stored profiles, so a run on a Mac leaves that Mac's
+    /// own sign-ins alone and can't capture its library. If the server can't be reached the
+    /// app stays on the sign-in screen and the test skips.
     private func signInToDemoServerForScreenshots() async {
-        guard let url = URL(string: "https://demo.jellyfin.org/stable"),
-              let credential = try? await authClient.authenticate(baseURL: url, username: "demo", password: "")
+        let environment = ProcessInfo.processInfo.environment
+        let server = environment["ARCFIN_SCREENSHOT_SERVER"].flatMap { $0.isEmpty ? nil : $0 }
+        guard let url = URL(string: server ?? "https://demo.jellyfin.org/stable"),
+              let credential = try? await authClient.authenticate(
+                  baseURL: url,
+                  username: server == nil ? "demo" : environment["ARCFIN_SCREENSHOT_USER"] ?? "",
+                  password: server == nil ? "" : environment["ARCFIN_SCREENSHOT_PASSWORD"] ?? "")
         else { return }
         // Not a switch from this Mac's own profile: what it left outside the app stays.
         lastActiveProfileID = nil
