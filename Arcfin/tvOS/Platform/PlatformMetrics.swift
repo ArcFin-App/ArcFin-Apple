@@ -35,6 +35,8 @@ enum PlatformMetrics {
     /// Settings › Profiles › Always Ask Who's Watching (#688), for a TV shared by several people.
     static let asksWhoIsWatching = true
     static let licensePlatform = "tvOS"
+    /// Height of a data source's logo, such as TMDB's, in Legal & Licenses.
+    static let sourceLogoHeight: CGFloat = 24
     /// Where the downloaded legal texts and licences are kept between launches. Apple TV keeps
     /// nothing else on disk for long, so the system may clear it; the app then downloads it again.
     static let keptFilesDirectory: FileManager.SearchPathDirectory = .cachesDirectory

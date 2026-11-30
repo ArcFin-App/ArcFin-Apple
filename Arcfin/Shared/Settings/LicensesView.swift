@@ -12,8 +12,18 @@ struct LicensesView: View {
             if let sources = library.sources {
                 Section {
                     ForEach(sources.shown) { item in
-                        Text(verbatim: LegalSources.localized(item.text))
-                            .tvReadOnlyRow()
+                        VStack(alignment: .leading, spacing: 10) {
+                            // TMDB's terms ask for its logo next to the notice.
+                            if item.id == "tmdb" {
+                                Image("TMDBLogo")
+                                    .resizable()
+                                    .scaledToFit()
+                                    .frame(height: PlatformMetrics.sourceLogoHeight)
+                                    .accessibilityLabel(Text(verbatim: "TMDB"))
+                            }
+                            Text(verbatim: LegalSources.localized(item.text))
+                        }
+                        .tvReadOnlyRow()
                     }
                 } header: {
                     Text(verbatim: LegalSources.localized(sources.title))
