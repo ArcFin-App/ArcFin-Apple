@@ -14,21 +14,26 @@ The locale is `en-GB` (English, UK), not `en-US` — set **App Store Connect > A
 > Primary Language** to "English (UK)" to match. All copy here is written in British
 English (colour, favourites, etc.) — keep it that way in any future edits.
 
-**Before submitting**, see the caveat in `en-GB/review_information/notes.txt` — the demo
-Jellyfin server sign-in there was updated to match how the public demo account actually
-works (username only, no password — see the note there for why).
+**Review server.** App Review signs in to `https://arcfin-review.psmattas.com`, our own Jellyfin
+server with only freely licensed media; the list and licences are kept in
+`LICENSES.md` next to the media on that server. The review user name is in
+`en-GB/review_information/demo_user.txt`. Its password is **not** in git (this repo is mirrored
+publicly): it's in App Store Connect's Sign-In Information and in the maintainer's local
+credentials file. `demo_password.txt` stays empty on purpose.
 
 ## App Information (not file-backed — set directly in App Store Connect)
 
 - **Primary language:** English (UK)
 - **Primary category:** Entertainment
 - **Secondary category:** none needed, or Utilities if you want a second one listed
-- **Age rating:** recommend **17+**. Arcfin plays whatever's on the Jellyfin server it's
-  pointed at — that's entirely the user's own, unmoderated library, which Apple's age
-  rating questionnaire treats the same way as unrestricted web/user-generated content.
-  This is also how comparable third-party Jellyfin/Plex clients are typically rated.
-  Walk through the actual questionnaire yourself since Apple's wording/options change,
-  but expect to answer "yes" to the unrestricted/user-generated content question.
+- **Age rating:** **18+**. Arcfin plays whatever's on the Jellyfin server it's pointed at,
+  the user's own unmoderated library, which Apple's age rating questionnaire treats like
+  unrestricted web or user-generated content. Answer "yes" to that question; the current
+  questionnaire then lands on 18+.
+- **Availability:** every storefront **except China mainland**, where Jellyfin's own app was
+  removed from the App Store.
+- **Name and subtitle:** "Arcfin" and "Player for Jellyfin servers". Jellyfin is named only to
+  say which server Arcfin works with.
 - **Price:** free (no in-app purchases exist in the app currently)
 
 ## App Privacy ("Nutrition Label") questionnaire

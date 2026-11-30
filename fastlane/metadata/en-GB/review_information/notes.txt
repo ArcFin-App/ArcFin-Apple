@@ -1,40 +1,20 @@
-Arcfin is a client app for Jellyfin, a free/open-source self-hosted media server (jellyfin.org) — it has no content or account system of its own, so a server is required to sign in and evaluate playback.
+Arcfin is a client app for Jellyfin, a free/open-source self-hosted media server (jellyfin.org). It has no content or account system of its own, so a server is needed to sign in and try playback. We run a review server for this, with only freely licensed films, a short series and music (the Blender Foundation's open films, the Caminandes series and two soundtracks, all Creative Commons).
 
-Suggested path to test:
-1. Launch Arcfin.
-2. On the "Add Server" screen, enter a reachable Jellyfin server URL.
-3. Sign in with a Jellyfin account on that server.
+How to sign in:
+1. Open Arcfin.
+2. On the "Add Server" screen, enter: https://arcfin-review.psmattas.com
+3. Sign in with the user name and password given in the Sign-In Information fields of this submission.
 
-For review, the official public Jellyfin demo server can be used:
-  Server URL to enter in Arcfin: https://demo.jellyfin.org/stable
-  (You can preview the same server in a browser first at https://demo.jellyfin.org/stable/web
-  — that /web path is Jellyfin's own bundled web client, not the server address itself, so
-  don't enter it into Arcfin's Add Server field or sign-in will fail.)
-  Username: demo
-  Password: (none — leave the password field in Arcfin's sign-in screen empty and tap Sign In)
+The same server and sign-in work on iPhone, iPad, Mac and Apple TV. On Apple TV, type the address and sign-in with the on-screen keyboard, or use Quick Connect: Arcfin on Apple TV shows a code, and an iPhone or iPad already signed in approves it.
 
-The demo account genuinely has no password set. Arcfin's sign-in screen only requires a
-username to enable the Sign In button — the password field is optional, matching Jellyfin
-itself, which allows accounts configured with no password (common for demo/kid profiles).
+What to try once signed in:
+- Films: play any of the four films (direct play, H.264). Sintel and Tears of Steel have subtitles.
+- Shows: Caminandes, three short episodes, with Next Up after the first.
+- Music: two soundtrack albums, with the music player and its visualiser.
+- Requests: the Discover tab uses Seerr, connected to the same server.
+- Arcs (iPhone and iPad): short scenes from the films in a vertical feed.
+- Settings > Playback, Downloads, and the profile picker. Face ID / PIN lock is off by default; it's an opt-in per-profile setting, not needed to use the app.
 
-Once signed in, the reviewer can browse the library, play a video (direct play or
-transcoded depending on the source), and try Settings > Playback, Downloads, and the
-profile picker (Face ID/PIN lock is off by default — it's an opt-in per-profile setting
-under Settings, not required to use the app).
+Permissions: local network (finding Jellyfin servers and Cast devices, and Set Up Nearby Device, which signs an Apple TV, iPad or Mac in from an iPhone or iPad) and location (the home Wi-Fi network's name, used only to switch between a server's local and remote address) are both optional. Declining either still leaves the app fully usable by typing a server address.
 
-Local network permission (server/Chromecast discovery, and Set Up Nearby Device, which signs
-an Apple TV, iPad or Mac in from an iPhone or iPad) and location permission (home
-Wi-Fi network name, used only to switch between a server's local/remote address) are both
-optional — declining either still leaves the app fully usable by entering a server URL
-manually.
-
-The same sign-in works on iPhone, iPad, Mac and Apple TV (on Apple TV, type the server
-URL and username with the on-screen keyboard).
-
-Arcfin allows plain-HTTP connections (NSAllowsArbitraryLoads) because the server is one the
-user runs or is invited to, and many home Jellyfin servers on a local network have no TLS
-certificate. Arcfin never loads web content from those servers, only Jellyfin API and media
-requests. A per-domain exception or NSAllowsLocalNetworking can't cover this: every user
-types their own server's address, which can be a local IP, a .local name, or a remote
-address or hostname that's plain HTTP. Arcfin's server setup recommends HTTPS and explains
-how to add it.
+Arcfin allows plain-HTTP connections (NSAllowsArbitraryLoads) because the server is one the user runs or is invited to, and many home Jellyfin servers on a local network have no TLS certificate. Arcfin never loads web content from those servers, only Jellyfin API and media requests. A per-domain exception or NSAllowsLocalNetworking can't cover this: every user types their own server's address, which can be a local IP, a .local name, or a remote address or hostname that's plain HTTP. Arcfin's server setup recommends HTTPS and explains how to add it. The review server itself uses HTTPS.

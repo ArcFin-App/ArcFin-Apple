@@ -1,1 +1,1 @@
-Arcfin — Jellyfin Client
+Arcfin
