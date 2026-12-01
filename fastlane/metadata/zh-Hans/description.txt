@@ -1,0 +1,55 @@
+Arcfin 可在 iPhone、iPad、Mac 和 Apple TV 上播放你自己的 Jellyfin 服务器中的电影、剧集、音乐和电视直播。它在每个平台上都是原生 App：iPhone 和 iPad 上采用 Liquid Glass，Mac 上有边栏、菜单栏和键盘快捷键，Apple TV 上的界面专为 Siri Remote 设计。
+
+需要 JELLYFIN 服务器
+Arcfin 是播放器，不提供任何内容。你需要一台自己运行或拥有账户的 Jellyfin 服务器。Jellyfin 是开源软件，详见 jellyfin.org。Arcfin 是独立 App，与 Jellyfin 项目无关。
+
+观看
+• 三个播放引擎配合使用，几乎可以播放任何文件，支持 HDR、环绕声和 Atmos 音频
+• 跳过片头和片尾、章节、“接下来”和播放速度
+• 按你的喜好设置字幕样式
+• AirPlay 和画中画，iPhone 和 iPad 上还支持 Google Cast
+• 在 iPad 和 Mac 上，播放器可以使用独立窗口
+
+音乐
+完整的音乐资料库，支持歌词、可视化效果、可离线播放的播放列表、CarPlay、Apple Watch App、小组件、ListenBrainz 记录以及你的“年度音乐”。
+
+电视直播
+频道和节目指南，暂停和回退直播，录制和提醒。
+
+浏览
+• 可自行排列的首页，包含“继续观看”和“接下来”
+• 资料库筛选、搜索，以及包含演职人员、评分和预告片的作品页面
+• 在其他设备上观看时实时更新
+• 可选的统计标签页：观看时长、连续观看天数、最常看的剧集和类型
+
+下载（iPhone、iPad 和 Mac）
+下载电影和剧集，离线观看。重新联网后会同步观看进度，智能下载会提前准备好接下来的剧集。
+
+一起观看
+• 在你所有设备上同步的观影派对，用代码加入，可立即开始或提前安排
+• SharePlay 和 SyncPlay
+• Pick Together（iPhone 和 iPad）：每个人滑动浏览作品，直到大家都喜欢同一部
+
+Arcs（iPhone 和 iPad）
+滑动浏览你自己的电影和剧集中的短片段。点赞、收藏，通过一句台词查找片段，并把片段发送给同一服务器上的好友。
+
+用户和家庭
+• 支持多台服务器和多个用户，每个用户可选用面容 ID 或 PIN 锁定
+• 从 iPhone 或 iPad 登录附近的 Apple TV、iPad 或 Mac
+• 设置可在设备之间同步
+• 观看时长限制、就寝时间，以及共享账户的“谁在观看？”
+• 用于管理服务器的管理标签页
+
+Arcs、Pick Together、观影派对、家庭管理功能及其他部分功能需要在 Jellyfin 服务器上安装 Arcfin Sync 插件。详见 arcfin.psmattas.com/plugin。
+
+请求
+连接 Seerr 后，可以查看热门内容，并直接在 Arcfin 中请求新作品。
+
+隐私
+没有分析、没有跟踪、没有广告。Arcfin 直接连接你添加的服务器。部分功能还会使用一些公共服务：TMDB 提供详细信息和图片，Wikidata 提供获奖信息，YouTube 提供服务器中没有的预告片，投放时使用 Google Cast。
+
+Arcfin 是用于播放你拥有或有权观看的媒体的播放器，不提供也不链接任何内容。
+
+帮助与支持：arcfin.psmattas.com/support
+
+使用条款（EULA）：https://www.apple.com/legal/internet-services/itunes/dev/stdeula/

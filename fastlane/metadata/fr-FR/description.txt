@@ -1,0 +1,55 @@
+Arcfin lit les films, séries, musiques et la TV en direct de votre propre serveur Jellyfin, sur iPhone, iPad, Mac et Apple TV. C'est une app native sur chaque plateforme : Liquid Glass sur iPhone et iPad, barre latérale, barre des menus et raccourcis clavier sur Mac, et une interface pensée pour la Siri Remote sur Apple TV.
+
+UN SERVEUR JELLYFIN EST NÉCESSAIRE
+Arcfin est un lecteur, pas une source de contenus. Il vous faut un serveur Jellyfin que vous gérez vous-même ou sur lequel vous avez un compte. Jellyfin est open source ; voir jellyfin.org. Arcfin est une app indépendante, sans lien avec le projet Jellyfin.
+
+REGARDER
+• Trois moteurs de lecture qui, ensemble, lisent presque tous les fichiers, avec HDR et son surround et Atmos
+• Passer l'intro et le générique, chapitres, « À suivre » et vitesse de lecture
+• Des sous-titres au style de votre choix
+• AirPlay et Image dans l'image, et Google Cast sur iPhone et iPad
+• Sur iPad et Mac, le lecteur peut avoir sa propre fenêtre
+
+MUSIQUE
+Une bibliothèque musicale complète avec paroles, visualiseur, playlists disponibles hors ligne, CarPlay, une app Apple Watch, des widgets, le scrobbling ListenBrainz et votre Année en musique.
+
+TV EN DIRECT
+Chaînes et guide des programmes, pause et retour en arrière sur le direct, enregistrements et rappels.
+
+PARCOURIR
+• Un écran d'accueil que vous organisez vous-même, avec « Reprendre la lecture » et « À suivre »
+• Filtres de bibliothèque, recherche et fiches avec distribution, notes et bandes-annonces
+• Mises à jour en direct quand vous regardez sur un autre appareil
+• Un onglet Statistiques facultatif : temps de visionnage, séries de jours, séries et genres préférés
+
+TÉLÉCHARGEMENTS (iPhone, iPad et Mac)
+Téléchargez films et épisodes pour les regarder hors ligne. Votre progression se synchronise dès que vous êtes de nouveau en ligne, et les Téléchargements intelligents gardent vos prochains épisodes prêts.
+
+REGARDER ENSEMBLE
+• Des soirées visionnage synchronisées sur tous vos appareils, à rejoindre avec un code, tout de suite ou plus tard
+• SharePlay et SyncPlay
+• Pick Together (iPhone et iPad) : chacun fait défiler des titres jusqu'à ce que tout le monde aime le même
+
+ARCS (iPhone et iPad)
+Faites défiler de courtes scènes de vos propres films et séries. Aimez-les, enregistrez-les, retrouvez une scène grâce à une réplique et envoyez des scènes à vos amis sur votre serveur.
+
+PROFILS ET FOYER
+• Plusieurs serveurs et profils, chacun avec un verrouillage Face ID ou code PIN facultatif
+• Connectez une Apple TV, un iPad ou un Mac à proximité depuis votre iPhone ou iPad
+• Des réglages qui vous suivent d'un appareil à l'autre
+• Limites de temps de visionnage, heure du coucher et « Qui regarde ? » pour les comptes partagés
+• Un onglet Admin pour gérer votre serveur
+
+Arcs, Pick Together, les soirées visionnage, les contrôles du foyer et quelques autres fonctions nécessitent le plugin Arcfin Sync sur votre serveur Jellyfin. Voir arcfin.psmattas.com/plugin.
+
+DEMANDES
+Connectez Seerr pour voir ce qui est populaire et demander de nouveaux titres sans quitter Arcfin.
+
+CONFIDENTIALITÉ
+Aucune analyse, aucun pistage, aucune publicité. Arcfin communique directement avec les serveurs que vous ajoutez. Il utilise aussi quelques services publics pour certaines fonctions : TMDB pour les détails et les visuels, Wikidata pour les récompenses, YouTube pour les bandes-annonces que votre serveur n'a pas, et Google Cast quand vous diffusez.
+
+Arcfin est un lecteur pour les médias que vous possédez ou avez le droit de regarder. Il ne fournit aucun contenu et n'y renvoie pas.
+
+Aide et assistance : arcfin.psmattas.com/support
+
+Conditions d'utilisation (CLUF) : https://www.apple.com/legal/internet-services/itunes/dev/stdeula/

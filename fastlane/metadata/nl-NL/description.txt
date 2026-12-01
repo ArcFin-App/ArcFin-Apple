@@ -1,0 +1,55 @@
+Arcfin speelt de films, series, muziek en live-tv van je eigen Jellyfin-server af, op iPhone, iPad, Mac en Apple TV. Op elk platform is het een native app: Liquid Glass op iPhone en iPad, een navigatiekolom, menubalk en toetscombinaties op de Mac, en een indeling gemaakt voor de Siri Remote op Apple TV.
+
+JE HEBT EEN JELLYFIN-SERVER NODIG
+Arcfin is een speler, geen bron van content. Je hebt een Jellyfin-server nodig die je zelf beheert of waarop je een account hebt. Jellyfin is open source; zie jellyfin.org. Arcfin is een onafhankelijke app en is niet verbonden aan het Jellyfin-project.
+
+KIJKEN
+• Drie afspeelengines die samen bijna elk bestand afspelen, met HDR en surround- en Atmos-geluid
+• Intro en aftiteling overslaan, hoofdstukken, 'Hierna' en afspeelsnelheid
+• Ondertitels in de stijl die jij wilt
+• AirPlay en beeld-in-beeld, en Google Cast op iPhone en iPad
+• Op iPad en Mac kan de speler een eigen venster hebben
+
+MUZIEK
+Een complete muziekbibliotheek met songteksten, een visualizer, afspeellijsten om offline te luisteren, CarPlay, een app voor Apple Watch, widgets, scrobbelen naar ListenBrainz en je Muziekjaar.
+
+LIVE-TV
+Zenders en gids, live-tv pauzeren en terugspoelen, opnames en herinneringen.
+
+BLADEREN
+• Een beginscherm dat je zelf indeelt, met 'Verder kijken' en 'Hierna'
+• Bibliotheekfilters, zoeken en titelpagina's met cast, scores en trailers
+• Live-updates als je op een ander apparaat kijkt
+• Een optioneel tabblad Statistieken: je kijktijd, reeksen, favoriete series en genres
+
+DOWNLOADS (iPhone, iPad en Mac)
+Download films en afleveringen om offline te kijken. Je voortgang wordt gesynchroniseerd zodra je weer online bent, en Slimme downloads houden je volgende afleveringen klaar.
+
+SAMEN KIJKEN
+• Watchparty's, synchroon op al je apparaten, deelnemen met een code, nu of gepland
+• SharePlay en SyncPlay
+• Pick Together (iPhone en iPad): iedereen swipet door titels tot jullie allemaal dezelfde leuk vinden
+
+ARCS (iPhone en iPad)
+Scrol door korte scènes uit je eigen films en series. Like en bewaar ze, vind een scène aan de hand van een zin uit de dialoog en stuur scènes naar vrienden op je server.
+
+PROFIELEN EN HUISHOUDEN
+• Meerdere servers en profielen, elk met een optioneel slot met Face ID of pincode
+• Log in op een Apple TV, iPad of Mac in de buurt vanaf je iPhone of iPad
+• Instellingen die je volgen naar je andere apparaten
+• Kijktijdlimieten, bedtijd en 'Wie kijkt er?' voor gedeelde accounts
+• Een tabblad Beheer om je server te beheren
+
+Arcs, Pick Together, watchparty's, de huishoudinstellingen en een paar andere functies hebben de plug-in Arcfin Sync op je Jellyfin-server nodig. Zie arcfin.psmattas.com/plugin.
+
+AANVRAGEN
+Koppel Seerr om te zien wat populair is en nieuwe titels aan te vragen zonder Arcfin te verlaten.
+
+PRIVACY
+Geen analyses, geen tracking en geen advertenties. Arcfin maakt rechtstreeks verbinding met de servers die je toevoegt. Voor sommige functies gebruikt het ook een paar openbare diensten: TMDB voor details en artwork, Wikidata voor prijzen, YouTube voor trailers die je server niet heeft, en Google Cast als je cast.
+
+Arcfin is een speler voor media die van jou zijn of die je mag bekijken. Het levert geen content en linkt er niet naar.
+
+Hulp en ondersteuning: arcfin.psmattas.com/support
+
+Gebruiksvoorwaarden (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/

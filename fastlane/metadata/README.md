@@ -14,6 +14,16 @@ The locale is `en-GB` (English, UK), not `en-US` — set **App Store Connect > A
 > Primary Language** to "English (UK)" to match. All copy here is written in British
 English (colour, favourites, etc.) — keep it that way in any future edits.
 
+**Other languages.** The listing is also in the app's ten languages, one folder each:
+`de-DE`, `es-ES` and `es-MX` (the same text with Latin American wording), `fr-FR`, `it`, `ja`,
+`ko`, `nl-NL`, `pt-BR`, `ru` and `zh-Hans`, plus `en-US` (en-GB with US spelling, so the US
+storefront doesn't read "visualiser"). Add each as a localisation in App Store Connect and copy
+its files in; screenshots fall back to English. Feature names use the app's own String Catalog
+translations, and the text follows the app's register (du in German, vous in French, and so on).
+These were machine translated like the app; native speakers are welcome to fix them. Keywords
+are chosen per language, not translated, and never repeat the name or subtitle. Every update
+needs `release_notes.txt` in each language, so a release PR updates them all.
+
 **Review server.** App Review signs in to `https://arcfin-review.psmattas.com`, our own Jellyfin
 server with only freely licensed media; the list and licences are kept in
 `LICENSES.md` next to the media on that server. The review user name is in

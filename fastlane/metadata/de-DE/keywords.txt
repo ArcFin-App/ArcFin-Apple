@@ -1,0 +1,1 @@
+Mediaserver,Streaming,selbst gehostet,NAS,offline,Videoplayer,Filme,Serien,Heimkino,Untertitel,Musik

@@ -1,0 +1,1 @@
+media server,streaming,self-hosted,nas,offline,video player,movies,tv shows,home theater,subtitles
