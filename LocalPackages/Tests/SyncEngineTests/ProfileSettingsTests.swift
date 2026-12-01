@@ -88,4 +88,39 @@ struct ProfileSettingsTests {
             #expect(!keys.contains(deviceKey))
         }
     }
+
+    @Test("Switching to the profile already in use changes nothing")
+    func sameProfile() {
+        ProfileSettings.activate(profile: "A", profiles: ["A", "B"], defaults: defaults)
+        defaults.set(false, forKey: "smartDownloadsEnabled")
+        ProfileSettings.activate(profile: "A", profiles: ["A", "B"], defaults: defaults)
+        #expect(defaults.object(forKey: "smartDownloadsEnabled") as? Bool == false)
+        #expect(defaults.dictionary(forKey: "arcfin.profileSettings.A") == nil)
+    }
+
+    @Test("What each profile keeps on this device only goes with it too")
+    func localKeysSwitch() {
+        ProfileSettings.activate(profile: "A", profiles: ["A", "B"], defaults: defaults)
+        defaults.set(["dune"], forKey: "recentSearches")
+        ProfileSettings.activate(profile: "B", profiles: ["A", "B"], defaults: defaults)
+        #expect(defaults.object(forKey: "recentSearches") == nil)
+        ProfileSettings.activate(profile: "A", profiles: ["A", "B"], defaults: defaults)
+        #expect(defaults.stringArray(forKey: "recentSearches") == ["dune"])
+    }
+
+    @Test("The Seerr sign-in isn't swapped here; it moves with its password")
+    func seerrSignInStays() {
+        ProfileSettings.activate(profile: "A", profiles: ["A", "B"], defaults: defaults)
+        defaults.set("https://seerr.example", forKey: "seerrURL")
+        ProfileSettings.activate(profile: "B", profiles: ["A", "B"], defaults: defaults)
+        #expect(defaults.string(forKey: "seerrURL") == "https://seerr.example")
+    }
+
+    @Test("No setting the schema keeps on the device moves between profiles")
+    func deviceSettingsStay() {
+        let keys = Set(ProfileSettings.keys)
+        for key in SettingsSchema.bundled.deviceKeys.sorted() {
+            #expect(!keys.contains(key), "\(key)")
+        }
+    }
 }
