@@ -1664,15 +1664,14 @@ final class PlayerModel {
 
     private func checkUpNextThreshold(positionTicks: Int64) {
         guard !isLive, nextEpisode != nil, !upNextDismissed, player.durationTicks > 0 else { return }
-        let remainingSeconds = Double(player.durationTicks - positionTicks) / 10_000_000
-        let seconds = Double(positionTicks) / 10_000_000
-        // From the moment the credits start when the server knows it, else the last 30s.
-        let withinWindow = remainingSeconds > 0
-            && (segments.credits.map { seconds >= $0.lowerBound } ?? (remainingSeconds <= 30))
+        let withinWindow = Self.isInUpNextWindow(seconds: Double(positionTicks) / 10_000_000,
+                                                 durationSeconds: Double(player.durationTicks) / 10_000_000,
+                                                 creditsStart: segments.credits?.lowerBound)
         if withinWindow, !showUpNext {
             showUpNext = true
             let defaults = UserDefaults.standard
-            if defaults.object(forKey: "autoPlayNext") as? Bool ?? true || (defaults.bool(forKey: "skipCredits") && segments.credits != nil) {
+            if Self.upNextCountsDown(autoPlayNext: defaults.object(forKey: "autoPlayNext") as? Bool ?? true,
+                                     skipCredits: defaults.bool(forKey: "skipCredits"), hasCredits: segments.credits != nil) {
                 startUpNextCountdown()
             }
         } else if !withinWindow, showUpNext {
@@ -1681,42 +1680,71 @@ final class PlayerModel {
         }
     }
 
+    /// From the moment the credits start when the server knows it, else the last 30 seconds.
+    nonisolated static func isInUpNextWindow(seconds: Double, durationSeconds: Double, creditsStart: Double?) -> Bool {
+        let remaining = durationSeconds - seconds
+        return remaining > 0 && (creditsStart.map { seconds >= $0 } ?? (remaining <= 30))
+    }
+
+    /// Counts down to the next episode when Auto-play Next Episode is on, or when skipping
+    /// the credits would otherwise skip into the card.
+    nonisolated static func upNextCountsDown(autoPlayNext: Bool, skipCredits: Bool, hasCredits: Bool) -> Bool {
+        autoPlayNext || (skipCredits && hasCredits)
+    }
+
     /// Shows the suggestions from the credits start (when the server knows it) or, failing
     /// that, the last four minutes; seeking back out of the credits hides them again.
     private func checkMoreLikeThisThreshold(positionTicks: Int64) {
         guard nextEpisode == nil, !moreLikeThis.isEmpty, !moreLikeThisDismissed, player.durationTicks > 0 else { return }
-        let duration = Double(player.durationTicks) / 10_000_000
-        let seconds = Double(positionTicks) / 10_000_000
-        let start = segments.credits?.lowerBound ?? max(duration - 240, 0)
-        let inCredits = seconds >= start && seconds < duration
+        let inCredits = Self.isInMoreLikeThisWindow(seconds: Double(positionTicks) / 10_000_000,
+                                                    durationSeconds: Double(player.durationTicks) / 10_000_000,
+                                                    creditsStart: segments.credits?.lowerBound)
         if inCredits != showMoreLikeThis {
             withAnimation(DT.Animation.fast) { showMoreLikeThis = inCredits }
         }
     }
 
+    nonisolated static func isInMoreLikeThisWindow(seconds: Double, durationSeconds: Double, creditsStart: Double?) -> Bool {
+        let start = creditsStart ?? max(durationSeconds - 240, 0)
+        return seconds >= start && seconds < durationSeconds
+    }
+
     /// The Skip … Automatically settings: jumps past a segment once as playback enters it.
     private func autoSkipIfNeeded(positionTicks: Int64) {
-        let seconds = Double(positionTicks) / 10_000_000
         let defaults = UserDefaults.standard
-        // Each ad break skips once, by itself, like the other segments.
-        if defaults.bool(forKey: "skipCommercials"),
-           let span = segments.commercials.first(where: { $0.contains(seconds) }),
-           autoSkipped.insert("commercial@\(span.lowerBound)").inserted {
-            startAutoSkip(kind: "commercial")
-            return
+        let enabled = AutoSkipSettings(commercials: defaults.bool(forKey: "skipCommercials"),
+                                       recap: defaults.bool(forKey: "skipRecap"),
+                                       intro: defaults.bool(forKey: "skipIntro"),
+                                       credits: defaults.bool(forKey: "skipCredits"))
+        guard let decision = Self.autoSkip(at: Double(positionTicks) / 10_000_000, segments: segments, enabled: enabled,
+                                           skipped: autoSkipped, upNextShowing: showUpNext)
+        else { return }
+        autoSkipped.insert(decision.mark)
+        if let kind = decision.kind { startAutoSkip(kind: kind) }
+    }
+
+    nonisolated struct AutoSkipSettings: Equatable {
+        var commercials = false, recap = false, intro = false, credits = false
+    }
+
+    /// What to skip at `seconds`, if anything. Each ad break skips once, by itself, then the
+    /// recap, intro and credits once each. `mark` goes in `autoSkipped`; `kind` is nil when it's
+    /// only marked: in the credits the Up Next card's own countdown moves on to the next title.
+    nonisolated static func autoSkip(at seconds: Double, segments: SkipSegments, enabled: AutoSkipSettings,
+                                     skipped: Set<String>, upNextShowing: Bool) -> (mark: String, kind: String?)? {
+        if enabled.commercials, let span = segments.commercials.first(where: { $0.contains(seconds) }),
+           !skipped.contains("commercial@\(span.lowerBound)") {
+            return ("commercial@\(span.lowerBound)", "commercial")
         }
-        for (kind, span, enabled) in [
-            ("recap", segments.recap, defaults.bool(forKey: "skipRecap")),
-            ("intro", segments.intro, defaults.bool(forKey: "skipIntro")),
-            ("credits", segments.credits, defaults.bool(forKey: "skipCredits")),
+        for (kind, span, on) in [
+            ("recap", segments.recap, enabled.recap),
+            ("intro", segments.intro, enabled.intro),
+            ("credits", segments.credits, enabled.credits),
         ] {
-            guard enabled, let span, span.contains(seconds), !autoSkipped.contains(kind) else { continue }
-            autoSkipped.insert(kind)
-            // In the credits the Up Next card's own countdown moves on to the next title.
-            if kind == "credits", showUpNext { return }
-            startAutoSkip(kind: kind)
-            return
+            guard on, let span, span.contains(seconds), !skipped.contains(kind) else { continue }
+            return (kind, kind == "credits" && upNextShowing ? nil : kind)
         }
+        return nil
     }
 
     private func startAutoSkip(kind: String) {
