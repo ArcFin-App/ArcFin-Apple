@@ -32,7 +32,11 @@ struct AppIntroductionTests {
         #expect(introduction.presentation == .onboarding)
         introduction.finishOnboarding()
         #expect(introduction.presentation == nil)
-        try await Task.sleep(for: .seconds(1))
+        // What's New follows a moment later; a busy machine (CI builds alongside) can take longer.
+        let deadline = ContinuousClock.now + .seconds(10)
+        while introduction.presentation != .whatsNew, ContinuousClock.now < deadline {
+            try await Task.sleep(for: .milliseconds(50))
+        }
         #expect(introduction.presentation == .whatsNew)
         introduction.finishWhatsNew()
         #expect(AppIntroduction(defaults: defaults).presentation == nil)
