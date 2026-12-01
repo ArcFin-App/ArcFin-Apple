@@ -137,6 +137,15 @@ jobs:
       - name: Platform folders build only for their platform, Shared has no #if
         run: python3 .gitea/scripts/check-platform-folders.py
 
+  # Every stored setting is in the schema the Arcfin Sync plugin reads or excluded with a reason,
+  # follows an administrator's lock, and has the schema's default wherever the app reads it.
+  settings-schema:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Settings match the schema
+        run: python3 -I scripts/check-settings-schema.py
+
   # Merge commits are skipped: Gitea makes them when a PR is merged or its branch updated.
   sign-off:
     if: github.event_name == 'pull_request'
