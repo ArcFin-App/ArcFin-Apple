@@ -14,6 +14,9 @@ Each schema setting also needs a control that follows an administrator's lock on
 platform it lists: `.syncLocked(key, authManager)` or a check of
 `authManager.arcfinSyncLockedKeys.contains(key)`, in Arcfin/Shared or that platform's folder.
 A setting locked some other way goes in LOCKED_ELSEWHERE with how.
+Wherever the app gives a setting's value for when it's unset (an @AppStorage's initial value,
+or a read like bool(forKey:), which is false when unset, or object(forKey:) as? Bool ?? true),
+that value has to be the schema's default. Values it can't work out aren't checked.
 
 A new or changed setting goes in SettingsSyncRegistry (synced) or the schema's device scope,
 with its title and options, and the same schema file goes to the Arcfin-Sync plugin
@@ -127,6 +130,19 @@ FORKEY_NAME = re.compile(r"forKey:\s*([A-Z][\w]*\.[a-z]\w*)\s*[,)]")
 LOCK_AWARE = re.compile(r'(?:\.syncLocked|arcfinSyncLockedKeys\.contains)\(\s*(?:"([^"\\]+)"|([A-Za-z_][\w.]*))')
 PLATFORMS = ("iOS", "macOS", "tvOS")
 
+# Where the app says what a setting is when nobody has set it. An @AppStorage's initial value,
+# and a read that falls back: bool(forKey:) is false and integer(forKey:) 0 when unset (#645).
+KEY = r'("[^"\\]+"|[A-Za-z_][\w.]*)'
+STORAGE_DEFAULT = re.compile(r"@AppStorage\(\s*" + KEY + r"[^)\n]*\)\s*(?:(?:private|fileprivate|public|internal|static)\s+)*"
+                             r"var\s+\w+\s*(?::\s*[\w.?]+)?\s*=\s*([^\n]+)")
+READ_DEFAULT = re.compile(
+    r"(\w+)\(rawValue:\s*[\w.]+\.string\(forKey:\s*" + KEY + r'\s*\)\s*\?\?\s*""\s*\)\s*\?\?\s*(\.\w+)'
+    r"|[\w.]+\.(bool|integer|double)\(forKey:\s*" + KEY + r"\s*\)"
+    r"|[\w.]+\.object\(forKey:\s*" + KEY + r"\s*\)\s*as\?\s*\w+\s*\?\?\s*([\w.\"-]+)")
+UNSET_GUARD = re.compile(r"\.object\(forKey:\s*" + KEY + r"\s*\)\s*==\s*nil\s*\|\|")
+NUMBER_CONST = re.compile(r"\blet\s+(\w+)(?:\s*:\s*(?:Int|Double))?\s*=\s*([\d.\s*+-]+?)\s*$")
+CASE = re.compile(r"^\s*case\s+(.+?)\s*(?://.*)?$")
+
 
 def swift_files():
     for folder in SOURCES:
@@ -141,6 +157,7 @@ def swift_files():
 def main():
     files = list(swift_files())
     by_type, by_file = {}, {}
+    numbers, cases = {}, {}
     for path in files:
         stack = []
         for line in open(path, errors="ignore"):
@@ -158,6 +175,15 @@ def main():
                 if stack:
                     by_type.setdefault(f"{stack[-1][1]}.{name}", set()).add(value)
                 by_file.setdefault((path, name), set()).add(value)
+            number = NUMBER_CONST.search(line)
+            if number and stack and re.fullmatch(r"\d+(?:\.\d+)?(?:\s*[*+-]\s*\d+(?:\.\d+)?)*", number.group(2).strip()):
+                numbers[f"{stack[-1][1]}.{number.group(1)}"] = float(eval(number.group(2)))
+            case = CASE.match(line)
+            if case and stack and "(" not in case.group(1):
+                for part in case.group(1).split(","):
+                    named = re.match(r'(\w+)\s*(?:=\s*"?([^"]*)"?)?$', part.strip())
+                    if named:
+                        cases[(stack[-1][1], named.group(1))] = named.group(2) if named.group(2) is not None else named.group(1)
 
     def resolve(token, path):
         if token.startswith("Self."):
@@ -215,6 +241,9 @@ def main():
                                 f"{', '.join(missing)}: add .syncLocked({setting['key']!r}, authManager) to it, "
                                 "or list it in LOCKED_ELSEWHERE with how it's locked")
 
+    default_problems, checked = check_defaults(files, schema, resolve, by_type, numbers, cases)
+    problems += default_problems
+
     if "--plugin" in sys.argv:
         plugin = sys.argv[sys.argv.index("--plugin") + 1]
         copy = os.path.join(plugin, "Schema", "settings-schema.json")
@@ -227,7 +256,88 @@ def main():
         print("\n".join(problems))
         sys.exit(1)
     print(f"settings-schema.json covers all {len(found)} stored keys "
-          f"({len(keys)} in the schema, {len(found) - len(keys & found.keys())} excluded or not settings)")
+          f"({len(keys)} in the schema, {len(found) - len(keys & found.keys())} excluded or not settings), "
+          f"and the {checked} places the app gives a setting's default agree with it")
+
+
+def check_defaults(files, schema, resolve, by_type, numbers, cases):
+    """Each place the app falls back to a setting's value when it's unset agrees with the schema's
+    default. Values this can't work out (an expression, a server's choice) aren't checked."""
+    defaults = {s["key"]: s for s in schema["settings"] if s.get("default") is not None}
+
+    def keys(token, path, inside):
+        if token.startswith('"'):
+            return {token.strip('"')}
+        if "." not in token and inside and f"{inside}.{token}" in by_type:
+            return by_type[f"{inside}.{token}"]
+        return resolve(token, path) or set()
+
+    def value(expression):
+        expression = expression.strip().rstrip(",;")
+        if "??" in expression:
+            expression = expression.rsplit("??", 1)[1].strip()
+        if expression in ("true", "false"):
+            return expression
+        if re.fullmatch(r"-?[\d.]+", expression):
+            return float(expression)
+        if re.fullmatch(r'"[^"\\]*"', expression):
+            return expression[1:-1]
+        if expression in numbers:
+            return numbers[expression]
+        type_name, _, case = expression.rpartition(".")
+        if type_name and (type_name, case) in cases:
+            return cases[(type_name, case)]
+        if not type_name and expression.startswith("."):
+            raws = {raw for (_, name), raw in cases.items() if name == case}
+            return raws.pop() if len(raws) == 1 else None
+        return None
+
+    def agrees(setting, found):
+        default = setting["default"]
+        if setting["type"] == "bool":
+            return found == default
+        if setting["type"] in ("int", "double"):
+            return isinstance(found, float) and float(default) == found
+        return found == default
+
+    problems, checked = [], 0
+    for path in files:
+        rel = os.path.relpath(path, REPO)
+        stack = []
+        for number, line in enumerate(open(path, errors="ignore"), 1):
+            closing = re.match(r"^(\s*)\}\s*$", line)
+            if closing:
+                while stack and stack[-1][0] >= len(closing.group(1)):
+                    stack.pop()
+            declared = TYPE.match(line)
+            if declared:
+                while stack and stack[-1][0] >= len(declared.group(1)):
+                    stack.pop()
+                stack.append((len(declared.group(1)), declared.group(2)))
+            inside = stack[-1][1] if stack else None
+            found = []
+            for token, expression in STORAGE_DEFAULT.findall(line):
+                found += [(key, value(expression), "@AppStorage") for key in keys(token, path, inside)]
+            guarded = {key for token in UNSET_GUARD.findall(line) for key in keys(token, path, inside)}
+            for enum, enum_token, case, kind, plain_token, object_token, fallback in READ_DEFAULT.findall(line):
+                if enum_token:
+                    found += [(key, value(enum + case), "its reader") for key in keys(enum_token, path, inside)]
+                elif plain_token:
+                    unset = "false" if kind == "bool" else 0.0
+                    found += [(key, unset, "its reader") for key in keys(plain_token, path, inside) if key not in guarded]
+                else:
+                    found += [(key, value(fallback), "its reader") for key in keys(object_token, path, inside)]
+            for key, result, where in found:
+                setting = defaults.get(key)
+                if setting is None or result is None:
+                    continue
+                checked += 1
+                if agrees(setting, result):
+                    continue
+                shown = result if not isinstance(result, float) else f"{result:g}"
+                problems.append(f"{rel}:{number}: {where} treats an unset {key!r} as {shown!r}, but the schema's "
+                                f"default is {setting['default']!r}")
+    return problems, checked
 
 
 main()
