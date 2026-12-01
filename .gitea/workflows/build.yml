@@ -72,6 +72,16 @@ jobs:
         working-directory: LocalPackages
         run: swift test --force-resolved-versions
 
+  # The app's own unit tests (ArcfinTests) on an iPhone simulator. The UI tests aren't run here.
+  app-tests:
+    needs: changes
+    if: needs.changes.outputs.app == 'true'
+    runs-on: macos
+    steps:
+      - uses: actions/checkout@v4
+      - name: App tests
+        run: .gitea/scripts/app-tests.sh "$RUNNER_TEMP/dd-tests"
+
   build:
     needs: changes
     if: needs.changes.outputs.app == 'true'
