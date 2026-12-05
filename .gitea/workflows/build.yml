@@ -22,11 +22,15 @@ concurrency:
 #
 # A pull request whose title starts with WIP: or [WIP] is a draft: the Mac jobs are skipped
 # and the pull request gets a comment saying so, once. Gitea won't merge a draft.
+#
+# A pull request that doesn't have the latest main merged in skips the Mac jobs too, since
+# what they'd test isn't what would land, and its up-to-date check fails until main is merged.
 jobs:
   changes:
     runs-on: ubuntu-latest
     outputs:
       app: ${{ steps.diff.outputs.app }}
+      behind: ${{ steps.fresh.outputs.behind }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -55,9 +59,23 @@ jobs:
             | curl -fsS -o /dev/null -H "$auth" -H 'Content-Type: application/json' -d @- "$API/issues/$NUMBER/comments" \
             || echo "::warning::Couldn't comment on the pull request."
 
+      - name: Is main merged in?
+        id: fresh
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if git merge-base --is-ancestor "origin/$BASE_REF" "$HEAD_SHA"; then
+            echo "Up to date with $BASE_REF."
+          else
+            echo "behind=true" >> "$GITHUB_OUTPUT"
+            echo "Behind $BASE_REF: the builds and tests are skipped until it's merged in."
+          fi
+
       - name: Does this change the app?
         id: diff
-        if: steps.wip.outputs.wip != 'true'
+        if: steps.wip.outputs.wip != 'true' && steps.fresh.outputs.behind != 'true'
         env:
           EVENT: ${{ github.event_name }}
           BASE_REF: ${{ github.base_ref }}
@@ -176,6 +194,24 @@ jobs:
       - uses: actions/checkout@v4
       - name: Platform folders build only for their platform, Shared has no #if
         run: python3 .gitea/scripts/check-platform-folders.py
+
+  # Fails while the pull request is behind main, so it can't merge with builds and tests that
+  # were skipped. Taking main in (Update branch, or merging it locally) runs everything.
+  up-to-date:
+    if: github.event_name == 'pull_request'
+    needs: changes
+    runs-on: ubuntu-latest
+    steps:
+      - name: main is merged in
+        env:
+          BEHIND: ${{ needs.changes.outputs.behind }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          if [ "$BEHIND" = true ]; then
+            echo "::error::This pull request is behind $BASE_REF. Merge $BASE_REF into it (Update branch) to run the builds and tests."
+            exit 1
+          fi
+          echo "Up to date with $BASE_REF."
 
   # Every stored setting is in the schema the Arcfin Sync plugin reads or excluded with a reason,
   # follows an administrator's lock, and has the schema's default wherever the app reads it.
