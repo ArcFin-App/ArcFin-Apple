@@ -259,16 +259,23 @@ final class MusicDownloads {
         if let album { index.albums[album.id] = album }
         let ids = Set(songs.map(\.id))
         failed.removeAll { ids.contains($0.id) }
-        var adding = queuedIDs, added: [MusicSong] = []
-        for song in songs where !isDownloaded(song.id) && !adding.contains(song.id) {
-            adding.insert(song.id)
-            added.append(song)
-            owners[song.id] = userID
-        }
+        let added = Self.songsToQueue(songs, queued: queuedIDs, isDownloaded: isDownloaded)
+        for song in added { owners[song.id] = userID }
         if !added.isEmpty { queue.append(contentsOf: added) }
         saveIndex()
         saveQueue()
         startIfNeeded()
+    }
+
+    /// The songs not saved or queued yet, each once, in the order asked for.
+    static func songsToQueue(_ songs: [MusicSong], queued: Set<String>,
+                                         isDownloaded: (String) -> Bool) -> [MusicSong] {
+        var adding = queued, added: [MusicSong] = []
+        for song in songs where !isDownloaded(song.id) && !adding.contains(song.id) {
+            adding.insert(song.id)
+            added.append(song)
+        }
+        return added
     }
 
     /// A song, or an album's songs, just made a favourite (Keep Favorites Downloaded).
@@ -649,22 +656,35 @@ final class MusicDownloads {
             guard let songs = answer ?? nil else { return }
             for song in songs { fresh[song.id] = song }
         }
-        var total = totalBytes
+        let total = totalBytes
         guard total > limit else { return }
         let protected = keptRecent.union(savedThisRun).union(queue.map(\.id))
-        let candidates = mine
-            .map { (saved: $0, song: fresh[$0.song.id] ?? $0.song) }
-            .filter { !protected.contains($0.song.id) && !MusicFavorites.shared.isFavorite($0.song.id, server: $0.song.isFavorite) }
-            .sorted { ($0.song.playCount, $0.saved.savedAt) < ($1.song.playCount, $1.saved.savedAt) }
-            .map(\.saved)
-        var removing: [MusicSong] = []
-        for saved in candidates where total > limit {
-            removing.append(saved.song)
-            total -= saved.bytes
-        }
+        let removing = Self.songsToRemove(
+            mine.map { saved in
+                let song = fresh[saved.song.id] ?? saved.song
+                return (saved, song, MusicFavorites.shared.isFavorite(song.id, server: song.isFavorite))
+            },
+            protected: protected, total: total, limit: limit)
         guard !removing.isEmpty else { return }
         log.notice("Over the storage limit: removing \(removing.count, privacy: .public) songs")
         remove(removing)
+    }
+
+    /// Over the storage limit, the songs played least go first, the longest saved among equals,
+    /// until it's under. Favourites and `protected` songs (kept as recently played, saved this
+    /// run, or still queued) stay.
+    nonisolated static func songsToRemove(_ songs: [(saved: Saved, song: MusicSong, isFavorite: Bool)],
+                                          protected: Set<String>, total: Int64, limit: Int64) -> [MusicSong] {
+        var total = total
+        var removing: [MusicSong] = []
+        let candidates = songs
+            .filter { !protected.contains($0.song.id) && !$0.isFavorite }
+            .sorted { ($0.song.playCount, $0.saved.savedAt) < ($1.song.playCount, $1.saved.savedAt) }
+        for candidate in candidates where total > limit {
+            removing.append(candidate.saved.song)
+            total -= candidate.saved.bytes
+        }
+        return removing
     }
 
     // MARK: Live Activity

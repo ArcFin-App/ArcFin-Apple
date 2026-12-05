@@ -189,12 +189,33 @@ final class DownloadManager: NSObject {
             if let room = roomForDownloads(), room < need { return .storage }
             storageNeeded = nil
         }
-        guard !holdOverridden else { return nil }
         let defaults = UserDefaults.standard
-        if waitsForPlayer { return .playing }
-        if isOnMobileData, viaSmart ? !smartDownloadsAllowMobileData : isWiFiOnly { return .mobileData }
-        if isOnLowDataMode, defaults.bool(forKey: "pauseDownloadsInLowDataMode") { return .lowDataMode }
-        if ProcessInfo.processInfo.isLowPowerModeEnabled, defaults.bool(forKey: "pauseDownloadsInLowPowerMode") { return .lowPowerMode }
+        return Self.hold(HoldConditions(
+            overridden: holdOverridden,
+            waitsForPlayer: waitsForPlayer,
+            onMobileData: isOnMobileData,
+            mobileDataAllowed: viaSmart ? smartDownloadsAllowMobileData : !isWiFiOnly,
+            pausedForLowData: isOnLowDataMode && defaults.bool(forKey: "pauseDownloadsInLowDataMode"),
+            pausedForLowPower: ProcessInfo.processInfo.isLowPowerModeEnabled && defaults.bool(forKey: "pauseDownloadsInLowPowerMode")))
+    }
+
+    struct HoldConditions: Equatable {
+        var overridden = false
+        var waitsForPlayer = false
+        var onMobileData = false
+        var mobileDataAllowed = false
+        var pausedForLowData = false
+        var pausedForLowPower = false
+    }
+
+    /// Start, from Downloads, overrides every hold but a full disk; then the player, mobile
+    /// data, Low Data Mode and Low Power Mode, in that order.
+    static func hold(_ conditions: HoldConditions) -> QueueHold? {
+        guard !conditions.overridden else { return nil }
+        if conditions.waitsForPlayer { return .playing }
+        if conditions.onMobileData, !conditions.mobileDataAllowed { return .mobileData }
+        if conditions.pausedForLowData { return .lowDataMode }
+        if conditions.pausedForLowPower { return .lowPowerMode }
         return nil
     }
 
@@ -366,7 +387,7 @@ final class DownloadManager: NSObject {
 
     /// The size a download will be: bitrate × runtime, or the chosen lower quality × runtime
     /// with each audio track it keeps.
-    private static func expectedSize(of info: JellyfinPlaybackInfo, bitrateCap: Int?, extraAudioTracks: Int = 0) -> Int64? {
+    static func expectedSize(of info: JellyfinPlaybackInfo, bitrateCap: Int?, extraAudioTracks: Int = 0) -> Int64? {
         guard let ticks = info.runTimeTicks, ticks > 0 else { return nil }
         let seconds = Double(ticks) / 10_000_000
         if let bitrateCap {
@@ -379,7 +400,7 @@ final class DownloadManager: NSObject {
     private struct NoRoomForDownload: Error { let bytes: Int64 }
 
     /// A write that failed because the disk is full, however the system reported it.
-    private static func isOutOfSpace(_ error: Error) -> Bool {
+    static func isOutOfSpace(_ error: Error) -> Bool {
         let ns = error as NSError
         if ns.domain == NSCocoaErrorDomain, ns.code == NSFileWriteOutOfSpaceError { return true }
         if ns.domain == NSPOSIXErrorDomain, ns.code == Int(ENOSPC) { return true }
