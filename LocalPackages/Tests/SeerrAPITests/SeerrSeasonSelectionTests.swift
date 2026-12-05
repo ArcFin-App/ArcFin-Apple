@@ -143,3 +143,22 @@ struct SeerrPermissionTests {
         #expect(!SeerrPermission.hasAny(of: [], in: value))
     }
 }
+
+/// Seerr's dates come with or without fractional seconds.
+@Suite("Seerr dates")
+struct SeerrDateTests {
+    @Test("Both ISO 8601 shapes parse to the same moment")
+    func bothShapes() throws {
+        let fractional = try #require(SeerrDates.parse("2026-11-25T07:52:16.000Z"))
+        let plain = try #require(SeerrDates.parse("2026-11-25T07:52:16Z"))
+        #expect(fractional == plain)
+        #expect(plain.timeIntervalSince1970 == 1_795_593_136)
+    }
+
+    @Test("Anything else is no date")
+    func invalid() {
+        #expect(SeerrDates.parse(nil) == nil)
+        #expect(SeerrDates.parse("") == nil)
+        #expect(SeerrDates.parse("25/11/2026") == nil)
+    }
+}
