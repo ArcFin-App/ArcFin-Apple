@@ -323,6 +323,9 @@ struct PlayerView: View {
         .onChange(of: CastManager.shared.lastKnownPositionSeconds) { _, seconds in
             if let seconds { model.castPositionChanged(seconds: seconds) }
         }
+        .onChange(of: CastManager.shared.nowPlayingItemID) { _, itemID in
+            if let itemID { model.castMovedOn(to: itemID) }
+        }
         .onChange(of: CastManager.shared.playbackFinishedCount) { _, _ in
             model.castPlaybackFinished()
         }

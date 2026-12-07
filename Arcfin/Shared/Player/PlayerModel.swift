@@ -393,9 +393,68 @@ final class PlayerModel {
         // Local playback is paused for the whole cast, so the Up Next countdown (which
         // follows the local position) never fires — the receiver's end-of-item is the
         // signal instead.
-        guard isCasting, nextEpisode != nil,
+        guard isCasting, nextEpisode != nil, !CastManager.shared.receiverPlaysNext,
               UserDefaults.standard.object(forKey: "autoPlayNext") as? Bool ?? true else { return }
         playNextEpisode(isAutomatic: true)
+    }
+
+    /// Arcfin's receiver moved on to another episode by itself: the player follows it, as it
+    /// does when it hands over to the next one, without loading it on the TV again.
+    func castMovedOn(to itemID: String) {
+        guard isCasting, itemID != item.id, let nextEpisode, nextEpisode.id == itemID else { return }
+        cancelUpNextCountdown()
+        playNextItem(nextEpisode)
+    }
+
+    /// What Arcfin's receiver needs to report this to the server and play the next episode by
+    /// itself: the server and the profile's sign-in (already in every stream address it gets),
+    /// the stream asked for, what to skip, and the text it shows, in this app's language.
+    private func receiverDetails(info: JellyfinPlaybackInfo, credential: ServerCredential,
+                                 audioIndex: Int?, subtitleIndex: Int?) -> String? {
+        let defaults = UserDefaults.standard
+        return Self.receiverDetailsJSON(
+            server: credential.baseURL, token: credential.accessToken, userID: credential.userID,
+            deviceProfile: JellyfinMediaClient.castDeviceProfile(baseURL: credential.baseURL),
+            maxBitrate: qualityCap(for: quality).maxBitrate,
+            item: item, info: info, audioIndex: audioIndex, subtitleIndex: subtitleIndex,
+            reports: !isLive,
+            playsNext: !isLive && item.type == .episode && !sleepAtEndOfItem
+                && (defaults.object(forKey: "autoPlayNext") as? Bool ?? true),
+            skip: AutoSkipSettings(commercials: defaults.bool(forKey: "skipCommercials"), recap: defaults.bool(forKey: "skipRecap"),
+                                   intro: defaults.bool(forKey: "skipIntro"), credits: defaults.bool(forKey: "skipCredits")))
+    }
+
+    nonisolated static func receiverDetailsJSON(
+        server: URL, token: String, userID: String, deviceProfile: [String: Any], maxBitrate: Int?,
+        item: MediaItem, info: JellyfinPlaybackInfo, audioIndex: Int?, subtitleIndex: Int?,
+        reports: Bool, playsNext: Bool, skip: AutoSkipSettings
+    ) -> String? {
+        var current: [String: Any] = [
+            "id": item.id, "type": item.type.rawValue, "mediaSourceId": info.mediaSourceId,
+            "playMethod": info.playMethod.reportValue,
+        ]
+        current["seriesId"] = item.seriesId
+        current["playSessionId"] = info.playSessionId
+        current["audioStreamIndex"] = audioIndex
+        current["subtitleStreamIndex"] = subtitleIndex
+        // The next episode the receiver plays keeps subtitles in the same language.
+        current["subtitleLanguage"] = info.subtitleStreams.first { $0.index == subtitleIndex }?.language
+        var details: [String: Any] = [
+            "v": 1,
+            "server": server.absoluteString.hasSuffix("/") ? String(server.absoluteString.dropLast()) : server.absoluteString,
+            "token": token, "userId": userID, "deviceProfile": deviceProfile, "item": current,
+            "reports": reports, "playsNext": playsNext,
+            "skip": ["intro": skip.intro, "credits": skip.credits, "recap": skip.recap, "commercials": skip.commercials],
+            "text": [
+                "skipIntro": String(localized: "Skip Intro"), "skipCredits": String(localized: "Skip Credits"),
+                "skipRecap": String(localized: "Skip Recap"), "skipPreview": String(localized: "Skip Preview"),
+                "skipAd": String(localized: "Skip Ad"), "upNext": String(localized: "Up Next"),
+                "paused": String(localized: "Paused"), "skipOnPhone": String(localized: "Skip from Arcfin on your phone"),
+            ],
+        ]
+        details["maxBitrate"] = maxBitrate
+        guard let data = try? JSONSerialization.data(withJSONObject: details) else { return nil }
+        return String(data: data, encoding: .utf8)
     }
 
     /// Shared by macOS's Up/Down-arrow volume shortcuts and tvOS's remote volume commands
@@ -1222,6 +1281,9 @@ final class PlayerModel {
                 subtitleTracks: tracks,
                 activeSubtitleTrackID: tracks.contains { $0.id == subtitleIndex } ? subtitleIndex : nil,
                 subtitleStyle: .current,
+                receiverDetails: (info ?? playbackInfo).flatMap {
+                    receiverDetails(info: $0, credential: credential, audioIndex: audioIndex, subtitleIndex: subtitleIndex)
+                },
                 isTransportStreamHLS: url.pathExtension.lowercased() == "m3u8",
                 isLive: isLive
             )
@@ -1328,7 +1390,9 @@ final class PlayerModel {
     /// The last part of closing: reports where playback stopped and stops the engine.
     func stopPlayback() async {
         nowPlayingManager.clear()
-        if let info = playbackInfo {
+        // Closing the player while casting doesn't stop the TV, and Arcfin's receiver reports
+        // its own stop when it does.
+        if let info = playbackInfo, !(isCasting && CastManager.shared.receiverReports) {
             await source.playbackStopped(PlaybackStopReport(
                 item: item, info: info, positionTicks: reportedPositionTicks, durationTicks: player.durationTicks,
                 creditsStart: segments.credits?.lowerBound, isLive: isLive, handedOver: handedOver))
@@ -1419,6 +1483,8 @@ final class PlayerModel {
             while !Task.isCancelled, !isClosed {
                 try? await Task.sleep(for: .seconds(10))
                 guard !Task.isCancelled, !isClosed, positionIsTrusted else { continue }
+                // Arcfin's receiver is reporting the cast itself.
+                if isCasting, CastManager.shared.receiverReports { continue }
                 await source.reportProgress(PlaybackProgressReport(
                     item: item, mediaSourceId: mediaSourceId, positionTicks: reportedPositionTicks,
                     durationTicks: player.durationTicks, isPaused: reportedIsPaused, liveStreamId: playbackInfo?.liveStreamId,
