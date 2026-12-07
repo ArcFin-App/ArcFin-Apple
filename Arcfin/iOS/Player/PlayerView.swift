@@ -214,7 +214,8 @@ struct PlayerView: View {
         .onAppear {
             model.viewAppeared()
             connectModel()
-            applyOpeningOrientation()
+            // Casting, the phone shows the TV's controls, not the video.
+            if !model.isCasting { applyOpeningOrientation() }
         }
         .task {
             if model.handOffToDefaultPlayer() { closePlayer(); return }
