@@ -121,6 +121,9 @@ extension PlayerView {
 
     // MARK: - Up Next
 
+    /// The Up Next card's buttons, sized for the TV: the countdown runs across the first.
+    static let upNextButtonFont = Font.system(.callout, weight: .semibold)
+
     /// The credits of anything with a title after it (the next episode, or the next one in a
     /// playlist or collection): what's next, with Play Next, Like and Dislike.
     func upNextCard(_ next: MediaItem) -> some View {
@@ -137,22 +140,22 @@ extension PlayerView {
                                 default: DT.Color.backgroundSecondary
                                 }
                             }
-                            .frame(width: 100, height: 56)
-                            .clipShape(RoundedRectangle(cornerRadius: 6))
+                            .frame(width: 192, height: 108)
+                            .clipShape(RoundedRectangle(cornerRadius: 10))
                             .accessibilityHidden(true)
                         }
-                        VStack(alignment: .leading, spacing: 3) {
+                        VStack(alignment: .leading, spacing: 4) {
                             Text("Up Next")
-                                .font(.system(.caption2, design: .default, weight: .bold))
+                                .font(.system(.callout, design: .default, weight: .bold))
                                 .tracking(0.5)
                                 .foregroundStyle(DT.Color.accent)
                             Text(next.name)
-                                .font(.system(.footnote, design: .default, weight: .semibold))
+                                .font(.system(.title3, design: .default, weight: .semibold))
                                 .foregroundStyle(.white)
-                                .lineLimit(1)
+                                .lineLimit(2)
                             if let s = next.parentIndexNumber, let e = next.indexNumber {
                                 Text("S\(s) · E\(e)")
-                                    .font(.system(.caption2))
+                                    .font(.system(.callout))
                                     .foregroundStyle(.white.opacity(0.6))
                             }
                         }
@@ -170,23 +173,26 @@ extension PlayerView {
                     HStack(spacing: 8) {
                         // With something up next, going on to it comes before skipping the credits.
                         CreditsActionButton(title: next.type == .episode ? "Next Episode" : "Play Next",
-                                            systemImage: "play", isSelected: true, countdown: model.upNextCountdownState) {
+                                            systemImage: "play", isSelected: true, countdown: model.upNextCountdownState,
+                                            font: Self.upNextButtonFont, minHeight: 64) {
                             model.playNextEpisode()
                         }
                         .accessibilityLabel("Play \(next.name)")
                         .prefersDefaultFocus(true, in: tvFocusNamespace)
-                        CreditsActionButton(title: "Like", systemImage: "hand.thumbsup", isSelected: model.currentLikes == true) {
+                        CreditsActionButton(title: "Like", systemImage: "hand.thumbsup", isSelected: model.currentLikes == true,
+                                            font: Self.upNextButtonFont, minHeight: 64) {
                             model.rateCurrentItem(true)
                         }
-                        CreditsActionButton(title: "Dislike", systemImage: "hand.thumbsdown", isSelected: model.currentLikes == false) {
+                        CreditsActionButton(title: "Dislike", systemImage: "hand.thumbsdown", isSelected: model.currentLikes == false,
+                                            font: Self.upNextButtonFont, minHeight: 64) {
                             model.rateCurrentItem(false)
                         }
                     }
                 }
-                .padding(10)
+                .padding(18)
                 .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: DT.Radius.lg))
                 .overlay(RoundedRectangle(cornerRadius: DT.Radius.lg).stroke(.white.opacity(0.15), lineWidth: 1))
-                .frame(maxWidth: 380)
+                .frame(maxWidth: 660)
                 .focusSection()
             }
             .padding(.trailing, DT.Spacing.pagePad)
@@ -238,7 +244,10 @@ extension PlayerView {
                         // The TV screen is always wide enough for the suggestions in a row.
                         HStack(spacing: 14) {
                             ForEach(top) { suggestion in
-                                Button { model.playSuggestion(suggestion) } label: { SuggestionCard(suggestion: suggestion) }
+                                Button { model.playSuggestion(suggestion) } label: {
+                                    SuggestionCard(suggestion: suggestion, width: 360,
+                                                   titleFont: .system(.title3, weight: .semibold), titleLines: 2)
+                                }
                                     .playerOverlayButton(cornerRadius: DT.Radius.sm)
                             }
                         }

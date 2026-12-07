@@ -407,16 +407,19 @@ struct CreditsActionButton: View {
     let systemImage: String
     let isSelected: Bool
     var countdown: PlayerView.AutoActionCountdown? = nil
+    /// Apple TV's card is read from the sofa, so it passes a larger size.
+    var font: Font = .system(.caption, weight: .semibold)
+    var minHeight: CGFloat = 44
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             Label(title, systemImage: isSelected ? "\(systemImage).fill" : systemImage)
-                .font(.system(.caption, weight: .semibold))
+                .font(font)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
                 .foregroundStyle(isSelected ? .black : .white)
-                .frame(maxWidth: .infinity, minHeight: 44)
+                .frame(maxWidth: .infinity, minHeight: minHeight)
                 .background {
                     if let countdown { CountdownFill(countdown: countdown, color: .black.opacity(0.18)) }
                 }
@@ -482,17 +485,21 @@ private struct SuggestionThumb: View {
 /// A suggestion in the More Like This row.
 struct SuggestionCard: View {
     let suggestion: MediaItem
+    /// Apple TV's cards are wider, with titles that read from across the room.
+    var width: CGFloat = 176
+    var titleFont: Font = .system(.footnote, weight: .semibold)
+    var titleLines = 1
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             SuggestionThumb(suggestion: suggestion)
-                .frame(width: 176, height: 99)
+                .frame(width: width, height: width * 9 / 16)
                 .clipShape(RoundedRectangle(cornerRadius: DT.Radius.sm))
             Text(suggestion.name)
-                .font(.system(.footnote, weight: .semibold))
+                .font(titleFont)
                 .foregroundStyle(.white)
-                .lineLimit(1)
-                .frame(width: 176, alignment: .leading)
+                .lineLimit(titleLines, reservesSpace: titleLines > 1)
+                .frame(width: width, alignment: .leading)
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Play \(suggestion.name)")
