@@ -6,7 +6,10 @@ import SwiftUI
 /// raise of `AppIntroduction.whatsNewVersion`, here and in the other platforms' copies.
 enum WhatsNew {
     static var items: [WhatsNewItem] {
-        // 0.6.0's news is all on iPhone and iPad.
-        []
+        [
+            WhatsNewItem(icon: "rectangle.stack",
+                         title: "Easier to Read at the End",
+                         detail: "Up Next and More Like This are bigger, and moving along the suggestions no longer skips the video."),
+        ]
     }
 }

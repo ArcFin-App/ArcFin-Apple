@@ -9196,66 +9196,130 @@
         }
       }
     },
-    "Casting to a Chromecast or Google TV shows Arcfin's own screens while your title starts and loads." : {
+    "Casting Controls" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Beim Übertragen an einen Chromecast oder Google TV zeigt Arcfin eigene Bildschirme, während dein Titel startet und lädt."
+            "value" : "Bedienung beim Übertragen"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Al transmitir a un Chromecast o Google TV se muestran las pantallas propias de Arcfin mientras tu título empieza y carga."
+            "value" : "Controles de transmisión"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "En diffusant vers un Chromecast ou un Google TV, les écrans d’Arcfin s’affichent pendant que votre titre démarre et se charge."
+            "value" : "Commandes de diffusion"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Trasmettendo a un Chromecast o a una Google TV compaiono le schermate di Arcfin mentre il titolo si avvia e si carica."
+            "value" : "Controlli della trasmissione"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "ChromecastやGoogle TVにキャストすると、作品の開始と読み込み中にArcfin独自の画面が表示されます。"
+            "value" : "キャスト中の操作"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Chromecast나 Google TV로 전송하면 작품이 시작되고 로드되는 동안 Arcfin 전용 화면이 표시됩니다."
+            "value" : "전송 제어"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Bij casten naar een Chromecast of Google TV zie je de eigen schermen van Arcfin terwijl je titel start en laadt."
+            "value" : "Bediening tijdens casten"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ao transmitir para um Chromecast ou Google TV, as telas do próprio Arcfin aparecem enquanto o título começa e carrega."
+            "value" : "Controles de transmissão"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "При трансляции на Chromecast или Google TV, пока фильм запускается и загружается, показываются экраны Arcfin."
+            "value" : "Управление трансляцией"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "投放到 Chromecast 或 Google TV 时，作品开始和载入期间会显示 Arcfin 自己的画面。"
+            "value" : "投放控制"
+          }
+        }
+      }
+    },
+    "Casting to a Chromecast or Google TV shows Arcfin's own screens. The TV plays on to the next episode, skips what you skip and keeps your place on your server, even with your phone locked." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Beim Übertragen an einen Chromecast oder Google TV zeigt Arcfin eigene Bildschirme. Der Fernseher spielt die nächste Folge ab, überspringt, was du überspringst, und merkt sich die Stelle auf deinem Server – auch bei gesperrtem iPhone."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Al transmitir a un Chromecast o Google TV se ven las pantallas de Arcfin. La TV sigue con el siguiente episodio, salta lo que tú saltas y guarda tu punto en el servidor, incluso con el iPhone bloqueado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "En diffusant vers un Chromecast ou un Google TV, les écrans d’Arcfin s’affichent. La TV enchaîne l’épisode suivant, passe ce que vous passez et garde votre position sur votre serveur, même iPhone verrouillé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Trasmettendo a un Chromecast o a una Google TV compaiono le schermate di Arcfin. La TV passa da sola all’episodio successivo, salta ciò che salti tu e salva il punto sul server, anche con l’iPhone bloccato."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ChromecastやGoogle TVにキャストするとArcfin独自の画面が表示されます。テレビが次のエピソードを自動で再生し、スキップ設定に従い、iPhoneがロック中でもサーバ上の再生位置を記録します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Chromecast나 Google TV로 전송하면 Arcfin 전용 화면이 표시됩니다. TV가 다음 에피소드를 이어서 재생하고, 건너뛰도록 설정한 부분을 건너뛰며, iPhone이 잠겨 있어도 서버에 재생 위치를 기록합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bij casten naar een Chromecast of Google TV zie je de schermen van Arcfin. De tv speelt door naar de volgende aflevering, slaat over wat jij overslaat en onthoudt je plek op je server, ook met je iPhone vergrendeld."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ao transmitir para um Chromecast ou Google TV, aparecem as telas do Arcfin. A TV segue para o próximo episódio, pula o que você pula e guarda sua posição no servidor, mesmo com o iPhone bloqueado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "При трансляции на Chromecast или Google TV показываются экраны Arcfin. Телевизор сам включает следующую серию, пропускает то, что вы пропускаете, и сохраняет позицию на сервере, даже когда iPhone заблокирован."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "投放到 Chromecast 或 Google TV 时会显示 Arcfin 自己的画面。电视会接着播放下一集，跳过你设置跳过的部分，并在服务器上记住播放位置，即使 iPhone 已锁定。"
           }
         }
       }
@@ -9452,6 +9516,70 @@
         }
       }
     },
+    "Easier to Read at the End" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Am Ende besser lesbar"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Más fácil de leer al final"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Plus lisible à la fin"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Più leggibile alla fine"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "エンディングが見やすく"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "끝날 때 더 읽기 쉽게"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Beter leesbaar aan het eind"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mais fácil de ler no final"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Удобнее читать в конце"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "片尾更易阅读"
+          }
+        }
+      }
+    },
     "Google Cast" : {
       "localizations" : {
         "de" : {
@@ -9644,6 +9772,70 @@
         }
       }
     },
+    "Skip from Arcfin on your phone" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mit Arcfin auf dem iPhone überspringen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sáltalo desde Arcfin en tu iPhone"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Passez-le depuis Arcfin sur votre iPhone"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Saltalo da Arcfin sull’iPhone"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "iPhoneのArcfinからスキップ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "iPhone의 Arcfin에서 건너뛰기"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sla over met Arcfin op je iPhone"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pule pelo Arcfin no iPhone"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Пропустите в Arcfin на iPhone"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "在 iPhone 上的 Arcfin 中跳过"
+          }
+        }
+      }
+    },
     "Subtitles on AirPlay" : {
       "localizations" : {
         "de" : {
@@ -9832,6 +10024,70 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "电视"
+          }
+        }
+      }
+    },
+    "Up Next and More Like This are bigger, and moving along the suggestions no longer skips the video." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "„Als Nächstes“ und „Mehr wie das“ sind größer, und das Wechseln zwischen den Vorschlägen spult das Video nicht mehr."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "A continuación y Más como esto son más grandes, y moverse por las sugerencias ya no salta el vídeo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "À suivre et Plus de titres similaires sont plus grands, et se déplacer dans les suggestions ne fait plus avancer la vidéo."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Prossimo e Altri simili sono più grandi, e spostarsi tra i suggerimenti non fa più avanzare il video."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "「次はこちら」と「似ている作品」が大きくなり、候補の間を移動してもビデオが早送り・巻き戻しされなくなりました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "다음 항목과 비슷한 콘텐츠가 더 커졌으며, 추천 항목 사이를 이동해도 더 이상 비디오가 건너뛰지 않습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hierna en Meer zoals dit zijn groter, en door de suggesties bewegen spoelt de video niet meer."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "A seguir e Mais como este estão maiores, e mover-se pelas sugestões não avança mais o vídeo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "«Далее» и «Похожее» стали крупнее, а перемещение по предложениям больше не перематывает видео."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "“接下来”和“相似内容”变大了，在推荐之间移动也不会再快进或快退视频。"
           }
         }
       }
@@ -71782,6 +72038,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在使用你自己的密钥，因此不会轮换。在此创建密钥即可开启轮换。"
+          }
+        }
+      }
+    },
+    "Your phone's volume buttons turn the TV up and down, the Lock Screen shows what's casting, and the cast screen has Skip Intro and scrubbing previews. Subtitles on the TV follow your subtitle style." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Die Lautstärketasten deines iPhone regeln den Fernseher, der Sperrbildschirm zeigt, was übertragen wird, und der Übertragungsbildschirm hat „Intro überspringen“ und Vorschaubilder beim Spulen. Untertitel auf dem Fernseher folgen deinem Untertitelstil."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los botones de volumen del iPhone controlan la TV, la pantalla de bloqueo muestra lo que se transmite y la pantalla de transmisión tiene Saltar intro y vistas previas al desplazarte. Los subtítulos en la TV siguen tu estilo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Les boutons de volume de l’iPhone règlent la TV, l’écran verrouillé montre ce qui est diffusé, et l’écran de diffusion propose Passer l’intro et des aperçus pendant le défilement. Les sous-titres sur la TV suivent votre style."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "I tasti del volume dell’iPhone regolano la TV, la schermata di blocco mostra cosa trasmetti e la schermata di trasmissione ha Salta intro e anteprime durante lo scorrimento. I sottotitoli sulla TV seguono il tuo stile."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "iPhoneの音量ボタンでテレビの音量を調整でき、ロック画面にキャスト中の内容が表示され、キャスト画面には「イントロをスキップ」とシーク時のプレビューがあります。テレビの字幕は字幕スタイルの設定に従います。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "iPhone의 음량 버튼으로 TV 음량을 조절하고, 잠금 화면에 전송 중인 항목이 표시되며, 전송 화면에서 인트로 건너뛰기와 탐색 미리보기를 사용할 수 있습니다. TV 자막은 자막 스타일 설정을 따릅니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Met de volumeknoppen van je iPhone regel je de tv, het toegangsscherm toont wat je cast en het castscherm heeft Sla intro over en voorvertoningen bij het spoelen. Ondertiteling op de tv volgt je ondertitelstijl."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Os botões de volume do iPhone controlam a TV, a Tela Bloqueada mostra o que está sendo transmitido e a tela de transmissão tem Pular abertura e prévias ao avançar. As legendas na TV seguem seu estilo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Кнопки громкости iPhone управляют громкостью телевизора, на экране блокировки видно, что транслируется, а на экране трансляции есть «Пропустить заставку» и превью при перемотке. Субтитры на телевизоре следуют вашему стилю."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "iPhone 的音量按钮可调节电视音量，锁定屏幕显示正在投放的内容，投放界面提供“跳过片头”和拖动预览。电视上的字幕遵循你的字幕样式。"
           }
         }
       }
