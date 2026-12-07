@@ -108,6 +108,12 @@ public final class AetherEnginePlayer: MediaPlayerProtocol, @unchecked Sendable 
     /// The receiver has the sound but the picture can't follow it (software decoding).
     public var airPlayPictureStaysLocal: Bool { engine.airPlayPictureStaysLocal }
 
+    /// Keeps a paused video's pipeline when the app goes to the background. The engine releases
+    /// it after a short grace by default, which on AirPlay ends the TV's session.
+    public func setRetainsPausedVideoInBackground(_ retains: Bool) {
+        if engine.retainsVideoPipelineWhenBackgrounded != retains { engine.retainsVideoPipelineWhenBackgrounded = retains }
+    }
+
     /// Passthrough so PlayerView's fill-screen toggle can reach this engine's own
     /// videoGravity — applies on every route (it re-applies to whichever of nativeHost's
     /// playerLayer / softwareHost's displayLayer is actually live), unlike nativePlayerLayer

@@ -99,6 +99,38 @@ final class PlayerModel {
     var sleepAtEndOfItem = false
     var tracksAtCastStart: (audio: Int?, subtitle: Int?)?
     var castSubtitleTrackIDs: Set<Int> = []
+    /// The server's tracks for what the receiver plays, when the player's own come from the
+    /// engine (a download): the engine numbers a file's tracks its own way.
+    private(set) var castServerTracks: JellyfinPlaybackInfo?
+    private var castAudioIndex: Int?
+    private var castSubtitleIndex: Int?
+    /// The tracks the cast screen offers, and which are picked.
+    var castTrackInfo: JellyfinPlaybackInfo? { source.tracksComeFromEngine ? castServerTracks : playbackInfo }
+    var castSelectedAudioIndex: Int? { source.tracksComeFromEngine ? castAudioIndex : selectedAudioIndex }
+    var castSelectedSubtitleIndex: Int? { source.tracksComeFromEngine ? castSubtitleIndex : selectedSubtitleIndex }
+    /// The video is on an AirPlay device, which shows the stream and nothing drawn over it here.
+    private(set) var isOnAirPlay = false
+    /// A subtitle on AirPlay is burned into the server's stream. A file on this device has no
+    /// server to do it.
+    private var burnsSubtitlesIn: Bool {
+        Self.burnsSubtitlesIn(onAirPlay: isOnAirPlay, subtitleIndex: selectedSubtitleIndex, isLocal: source.isLocal)
+    }
+
+    nonisolated static func burnsSubtitlesIn(onAirPlay: Bool, subtitleIndex: Int?, isLocal: Bool) -> Bool {
+        onAirPlay && subtitleIndex != nil && !isLocal
+    }
+
+    /// AirPlay started or stopped. A subtitle that's on moves into the stream, or back out of it.
+    func airPlayRouteChanged(isActive: Bool) {
+        guard isActive != isOnAirPlay else { return }
+        let burnedBefore = burnsSubtitlesIn
+        isOnAirPlay = isActive
+        if burnsSubtitlesIn != burnedBefore, !isCasting, playStartedAt != nil {
+            currentSubtitleText = nil
+            currentBitmapCue = nil
+            reload(errorContext: isActive ? "subtitles on AirPlay" : "subtitles back on this device")
+        }
+    }
     var syncPlayGroupNameInput = ""
     var isSyncPlayBusy = false
     var quality: VideoQuality
@@ -478,7 +510,7 @@ final class PlayerModel {
     }
 
     private static var artworkCache: [String: PlatformImage] = [:]
-    private var nowPlayingArtwork: PlatformImage? { Self.artworkCache[item.id] }
+    var nowPlayingArtwork: PlatformImage? { Self.artworkCache[item.id] }
 
     private func fetchAndApplyNowPlayingArtwork() async {
         guard nowPlayingArtwork == nil, let image = await source.artwork(for: item) else { return }
@@ -819,7 +851,7 @@ final class PlayerModel {
             if languagePreferenceApplied, !isLive, let reInfo = try? await source.playbackInfo(for: item, PlaybackInfoRequest(
                 mediaSourceId: selectedMediaSourceId, quality: qualityCap(for: quality),
                 audioStreamIndex: selectedAudioIndex, subtitleStreamIndex: selectedSubtitleIndex,
-                nativeDecoder: decodesNatively)) {
+                nativeDecoder: decodesNatively, burnInSubtitles: burnsSubtitlesIn)) {
                 info = reInfo
             }
             // Assigned after close, nothing would report it stopped or close its tuner stream.
@@ -861,7 +893,8 @@ final class PlayerModel {
                 if !decodesNatively {
                     info = try await source.playbackInfo(for: item, PlaybackInfoRequest(
                         mediaSourceId: selectedMediaSourceId, quality: qualityCap(for: quality),
-                        audioStreamIndex: selectedAudioIndex, subtitleStreamIndex: selectedSubtitleIndex))
+                        audioStreamIndex: selectedAudioIndex, subtitleStreamIndex: selectedSubtitleIndex,
+                        burnInSubtitles: burnsSubtitlesIn))
                     guard !setupAbandoned(generation) else {
                         if let liveStreamId = info.liveStreamId, liveStreamId != playbackInfo?.liveStreamId {
                             closeLiveStream(liveStreamId)
@@ -887,7 +920,9 @@ final class PlayerModel {
                 pickTracks(from: listed)
                 await loadSubtitleCues(from: listed)
             }
-            await player.play()
+            // Opened with a Cast device already connected (Play On from the title's page):
+            // the receiver plays it, so the sound never starts here first.
+            if !isCasting { await player.play() }
             guard !setupAbandoned(generation) else { return }
             playStartedAt = Date()
             positionIsTrusted = true
@@ -1146,14 +1181,25 @@ final class PlayerModel {
         guard capabilities.casting, let credential, let authHeader else { return }
         castLoadTask?.cancel()
         let posterURL = mediaRepo.imageURL(for: item, type: .primary, fillWidth: 400)
+        let engineTracks = source.tracksComeFromEngine
+        let audioIndex = castSelectedAudioIndex
+        let subtitleIndex = castSelectedSubtitleIndex
         castLoadTask = Task {
             let info = try? await client.getPlaybackInfo(
-                credential: credential, authHeader: authHeader, itemId: item.id, mediaSourceId: selectedMediaSourceId,
+                credential: credential, authHeader: authHeader, itemId: item.id,
+                mediaSourceId: engineTracks ? nil : selectedMediaSourceId,
                 quality: qualityCap(for: quality),
-                audioStreamIndex: selectedAudioIndex, subtitleStreamIndex: selectedSubtitleIndex,
+                audioStreamIndex: audioIndex, subtitleStreamIndex: subtitleIndex,
                 forCast: true
             )
-            guard !Task.isCancelled, let url = info?.playURL ?? playbackInfo?.playURL else { return }
+            // A download's own address is a file on this device, which the receiver can't reach.
+            guard !Task.isCancelled, let url = info?.playURL ?? (engineTracks ? nil : playbackInfo?.playURL) else {
+                if engineTracks, !Task.isCancelled {
+                    networkToast = String(localized: "Your server can’t be reached, so this download can’t be cast.")
+                }
+                return
+            }
+            if engineTracks { castServerTracks = info }
             if isLive {
                 if let old = castLiveStreamId, old != info?.liveStreamId { closeLiveStream(old) }
                 castLiveStreamId = info?.liveStreamId
@@ -1174,7 +1220,7 @@ final class PlayerModel {
                 contentType: castContentType(for: url),
                 startPositionSeconds: startSeconds,
                 subtitleTracks: tracks,
-                activeSubtitleTrackID: tracks.contains { $0.id == selectedSubtitleIndex } ? selectedSubtitleIndex : nil,
+                activeSubtitleTrackID: tracks.contains { $0.id == subtitleIndex } ? subtitleIndex : nil,
                 isTransportStreamHLS: url.pathExtension.lowercased() == "m3u8",
                 isLive: isLive
             )
@@ -1184,16 +1230,16 @@ final class PlayerModel {
     /// Audio is baked into the transcoded stream, so a different track needs a new stream
     /// from the current live position rather than a receiver-side switch.
     func selectCastAudio(index: Int) {
-        guard index != selectedAudioIndex else { return }
-        selectedAudioIndex = index
+        guard index != castSelectedAudioIndex else { return }
+        if source.tracksComeFromEngine { castAudioIndex = index } else { selectedAudioIndex = index }
         loadCast(startSeconds: CastManager.shared.lastKnownPositionSeconds ?? 0)
     }
 
     /// Sidecar text tracks switch instantly on the receiver; a track that isn't one (off
     /// is, image-based isn't) needs a new stream with the subtitle burned in.
     func selectCastSubtitle(index: Int?) {
-        guard index != selectedSubtitleIndex else { return }
-        selectedSubtitleIndex = index
+        guard index != castSelectedSubtitleIndex else { return }
+        if source.tracksComeFromEngine { castSubtitleIndex = index } else { selectedSubtitleIndex = index }
         if index == nil || castSubtitleTrackIDs.contains(index!) {
             CastManager.shared.setActiveSubtitleTrack(id: index)
         } else {
@@ -1991,7 +2037,9 @@ final class PlayerModel {
             }
             return
         }
+        // One burned in on AirPlay is in the stream, so moving off it always needs a new one.
         if audioIndex == nil, subtitleIndex != nil, !isCasting,
+           !Self.burnsSubtitlesIn(onAirPlay: isOnAirPlay, subtitleIndex: previousSubtitle, isLocal: source.isLocal),
            drawsSubtitleHere(previousSubtitle), drawsSubtitleHere(selectedSubtitleIndex),
            source.unavailableMessage == nil, let info = playbackInfo {
             Task {
@@ -2044,6 +2092,7 @@ final class PlayerModel {
     /// to burn into the picture (an image format being transcoded) needs a new stream.
     private func drawsSubtitleHere(_ index: Int?) -> Bool {
         guard let index else { return true }
+        if burnsSubtitlesIn { return false }
         guard let info = playbackInfo, let stream = info.subtitleStreams.first(where: { $0.index == index }) else { return false }
         return source.drawsSubtitleInEngine(stream) || source.subtitleLocation(for: stream, in: info, item: item) != nil
     }
@@ -2183,7 +2232,7 @@ final class PlayerModel {
                 let info = try await source.playbackInfo(for: item, PlaybackInfoRequest(
                     mediaSourceId: selectedMediaSourceId, quality: qualityCap(for: quality),
                     audioStreamIndex: selectedAudioIndex, subtitleStreamIndex: selectedSubtitleIndex,
-                    nativeDecoder: decodesNatively))
+                    nativeDecoder: decodesNatively, burnInSubtitles: burnsSubtitlesIn))
                 guard reloadIsCurrent(generation) else {
                     if let liveStreamId = info.liveStreamId { closeLiveStream(liveStreamId) }
                     return

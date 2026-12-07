@@ -186,4 +186,16 @@ extension DeviceProfileTests {
             .contains { $0["Codec"] as? String == "av1" }
         #expect(limited == !JellyfinMediaClient.decodesAV1InHardware)
     }
+
+    @Test("Burned-in subtitles cover every text and image format the profiles name, all burned in")
+    func burnedInSubtitles() {
+        let profiles = JellyfinMediaClient.burnedInSubtitleProfiles
+        #expect(profiles.allSatisfy { $0["Method"] == "Encode" })
+        let burned = Set(profiles.compactMap { $0["Format"] })
+        for profile in [JellyfinMediaClient.deviceProfile(forCast: false, baseURL: Self.server),
+                        JellyfinMediaClient.nativeDecoderProfile(baseURL: Self.server)] {
+            let named = (profile["SubtitleProfiles"] as? [[String: String]] ?? []).compactMap { $0["Format"] }
+            #expect(Set(named).isSubset(of: burned), "\(named)")
+        }
+    }
 }
