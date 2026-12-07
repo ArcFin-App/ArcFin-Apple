@@ -5,7 +5,8 @@
 </p>
 
 [![Build](https://git.psmattas.com/ArcFin/ArcFin/actions/workflows/build.yml/badge.svg?branch=main)](https://git.psmattas.com/ArcFin/ArcFin/actions?workflow=build.yml)
-[![Version](https://arcfin.psmattas.com/badges/version.svg?v=1)](https://git.psmattas.com/ArcFin/ArcFin/releases)
+[![App Store version](https://arcfin.psmattas.com/badges/version.svg?v=2)](https://apps.apple.com/us/app/arcfin/id6813273961)
+[![Public beta version](https://arcfin.psmattas.com/badges/beta.svg)](https://testflight.apple.com/join/kkC58n2w)
 [![Arcfin Sync plugin](https://arcfin.psmattas.com/badges/plugin.svg)](https://git.psmattas.com/ArcFin/Arcfin-Sync/releases)
 ![Platform](https://img.shields.io/badge/platform-iOS%20%7C%20iPadOS%20%7C%20macOS%20%7C%20tvOS%20%7C%20watchOS-lightgrey?logo=apple&logoColor=white)
 ![Minimum OS](https://img.shields.io/badge/OS-26%2B-black?logo=apple&logoColor=white)
