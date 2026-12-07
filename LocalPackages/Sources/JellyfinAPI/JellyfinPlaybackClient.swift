@@ -253,7 +253,8 @@ extension JellyfinMediaClient {
         audioStreamIndex: Int? = nil,
         subtitleStreamIndex: Int? = nil,
         forCast: Bool = false,
-        nativeDecoder: Bool = false
+        nativeDecoder: Bool = false,
+        burnInSubtitles: Bool = false
     ) async throws -> JellyfinPlaybackInfo {
         var comps = URLComponents(
             url: credential.baseURL.appendingPathComponent("Items/\(itemId)/PlaybackInfo"),
@@ -266,12 +267,14 @@ extension JellyfinMediaClient {
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         req.timeoutInterval = 20
 
+        var profile = forCast || !nativeDecoder
+            ? Self.deviceProfile(forCast: forCast, baseURL: credential.baseURL)
+            : Self.nativeDecoderProfile(baseURL: credential.baseURL)
+        if burnInSubtitles { profile["SubtitleProfiles"] = Self.burnedInSubtitleProfiles }
         var body: [String: Any] = [
             "UserId": credential.userID,
             "AutoOpenLiveStream": true,
-            "DeviceProfile": forCast || !nativeDecoder
-                ? Self.deviceProfile(forCast: forCast, baseURL: credential.baseURL)
-                : Self.nativeDecoderProfile(baseURL: credential.baseURL),
+            "DeviceProfile": profile,
         ]
         if let maxBitrate = quality.maxBitrate { body["MaxStreamingBitrate"] = maxBitrate }
         // MaxWidth forces a resolution-based transcode even when the source's bitrate
@@ -687,6 +690,11 @@ extension JellyfinMediaClient {
     /// in CodecProfileSettingsView (Settings > Playback > Codec Compatibility) rather than
     /// hardcoded — a struct, not a View, so read straight from UserDefaults like the rest
     /// of the playback code's own settings reads (skipIntro/autoPlayNext etc.) already do.
+    /// Every subtitle format burned into the picture, for a screen that shows only the stream.
+    static let burnedInSubtitleProfiles: [[String: String]] =
+        ["vtt", "srt", "subrip", "ass", "ssa", "mov_text", "ttml", "pgssub", "dvdsub", "dvbsub"]
+            .map { ["Format": $0, "Method": "Encode"] }
+
     static func deviceProfile(forCast: Bool, baseURL: URL) -> [String: Any] {
         if !forCast, UserDefaults.standard.bool(forKey: "codecCompatibilityMode") { return compatibilityProfile }
         let allowHEVC = (UserDefaults.standard.object(forKey: "codecAllowHEVCDirectPlay") as? Bool) ?? true

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import SwiftUI
+import CastKit
 import JellyfinAPI
 
 /// Play or Resume, with Start Over beside it when there's a resume point; for an episode not
@@ -68,7 +69,8 @@ struct DetailPlayButton: View {
                                       downloadManager: downloadManager, authManager: authManager)
             } label: {
                 HStack(spacing: 8) {
-                    Image(systemName: "play.fill").contentFont(.subheadline)
+                    // Connected to a Cast device from the bar above: Play starts it there.
+                    Image(systemName: CastManager.shared.isConnected ? "tv.fill" : "play.fill").contentFont(.subheadline)
                     VStack(alignment: .leading, spacing: 1) {
                         HStack(spacing: 5) {
                             Text(isResumable ? "Resume" : "Play")
@@ -323,6 +325,9 @@ struct DetailMoreMenu: View {
     @Environment(DownloadManager.self) private var downloadManager
     @Environment(AuthManager.self) private var authManager
     let model: MediaDetailModel
+    /// iPhone and iPad keep Share here, leaving the bar for AirPlay and Cast. Handed in, as
+    /// Apple TV has no share sheet.
+    var shareItem: AnyView? = nil
     let searchSubtitles: () -> Void
     /// Where the platform has watch parties; shown when the server's Arcfin Sync plugin offers them.
     var startWatchParty: (() -> Void)? = nil
@@ -355,6 +360,7 @@ struct DetailMoreMenu: View {
             Button { PlaylistStore.shared.addingItem = item } label: {
                 Label("Add to Playlist…", systemImage: "text.badge.plus")
             }
+            if let shareItem { shareItem }
             OpenInPlayerMenu(item: item)
             PlayOnDeviceMenu(item: item)
             CopyItemMenu(item: model.detail?.item ?? item)

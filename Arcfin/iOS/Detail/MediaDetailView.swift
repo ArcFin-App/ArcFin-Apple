@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import SwiftUI
+import AVFoundation
+import Combine
+import CastKit
 import JellyfinAPI
 import AppIntents
 import SeerrAPI
@@ -34,6 +37,7 @@ struct MediaDetailView: View {
     @State private var openedSeerrItem: SeerrItem?
     @State private var watchParty: WatchPartyLaunch?
     @State private var arcsTitle: ArcsTitle?
+    @State private var routeBridge = RouteButtonBridge()
 
     private let headerMetrics = DetailHeaderMetrics(
         heroHeight: 440, titleStyle: .largeTitle,
@@ -74,6 +78,7 @@ struct MediaDetailView: View {
             .animation(DT.Animation.motion(.easeInOut(duration: 0.4)), value: model.heroTint)
         }
         .ignoresSafeArea(edges: .top)
+        .background { DetailRouteHost(bridge: routeBridge) }
         .task(id: item.id) {
             model.readKeptEpisodeCount()
         }
@@ -107,17 +112,16 @@ struct MediaDetailView: View {
                     DownloadButton(item: item)
                 }
             }
-            if let shareURL {
-                ToolbarItem(placement: .topBarTrailing) {
-                    ShareLink(item: shareURL, subject: Text(item.name), message: Text(item.name)) {
-                        Image(systemName: "square.and.arrow.up")
-                            .foregroundStyle(DT.Color.textPrimary)
-                    }
-                    .accessibilityLabel("Share")
-                }
+            if [.movie, .series, .episode].contains(item.type) {
+                ToolbarItem(placement: .topBarTrailing) { DetailRouteButton(bridge: routeBridge) }
             }
             ToolbarItem(placement: .topBarTrailing) {
-                DetailMoreMenu(model: model, searchSubtitles: { showSubtitleSearch = true },
+                DetailMoreMenu(model: model, shareItem: shareURL.map { url in
+                                   AnyView(ShareLink(item: url, subject: Text(item.name), message: Text(item.name)) {
+                                       Label("Share", systemImage: "square.and.arrow.up")
+                                   })
+                               },
+                               searchSubtitles: { showSubtitleSearch = true },
                                startWatchParty: { watchParty = WatchPartyLaunch(.host(model.detail?.item ?? item, officialRating: model.detail?.officialRating)) },
                                openArcs: { arcsTitle = ArcsTitle(id: item.type == .episode ? (item.seriesId ?? item.id) : item.id) })
             }
@@ -332,6 +336,82 @@ struct MediaDetailView: View {
             case .request(let item): requestingSeerrItem = item
             }
         }
+    }
+}
+
+// MARK: - AirPlay and Cast
+
+/// AirPlay and Cast from a title's page, where Share was: a device picked here is where Play
+/// starts it. One button keeps the bar to the five icons a phone fits; with no Cast device
+/// around it opens AirPlay straight away.
+private struct DetailRouteButton: View {
+    let bridge: RouteButtonBridge
+    @AppStorage("castEnabled") private var castEnabled = true
+    @State private var airPlayDevice: String? = DetailRouteButton.currentAirPlayDevice()
+    private var cast: CastManager { .shared }
+
+    var body: some View {
+        Group {
+            if castEnabled, cast.isCastAvailable, cast.hasDevices || cast.isConnected {
+                Menu { menuContent } label: { icon }
+            } else {
+                Button { bridge.fireAirPlay() } label: { icon }
+            }
+        }
+        .accessibilityLabel("AirPlay and Cast")
+        .accessibilityValue(connectedDevice.map { Text("Connected to \($0)") } ?? Text(""))
+        .onReceive(NotificationCenter.default.publisher(for: AVAudioSession.routeChangeNotification)
+            .receive(on: DispatchQueue.main)) { _ in
+            airPlayDevice = Self.currentAirPlayDevice()
+        }
+    }
+
+    private var connectedDevice: String? {
+        cast.isConnected ? cast.deviceName ?? String(localized: "TV") : airPlayDevice
+    }
+
+    private var icon: some View {
+        Image(systemName: cast.isConnected ? "tv.fill" : "airplay.video")
+            .foregroundStyle(connectedDevice != nil ? DT.Color.accent : DT.Color.textPrimary)
+    }
+
+    @ViewBuilder
+    private var menuContent: some View {
+        if cast.isConnected {
+            Section(String(localized: "Casting to \(cast.deviceName ?? String(localized: "TV"))")) {
+                Button(role: .destructive) { cast.endSession() } label: {
+                    Label("Stop Casting", systemImage: "stop.circle")
+                }
+            }
+        } else {
+            Button { bridge.fireCast() } label: { Label("Google Cast", systemImage: "tv") }
+        }
+        Button { bridge.fireAirPlay() } label: {
+            Label(airPlayDevice.map { String(localized: "AirPlay: \($0)") } ?? String(localized: "AirPlay"),
+                  systemImage: "airplay.video")
+        }
+    }
+
+    static func currentAirPlayDevice() -> String? {
+        AVAudioSession.sharedInstance().currentRoute.outputs.first { $0.portType == .airPlay }?.portName
+    }
+}
+
+/// The system's AirPlay and Cast buttons, out of sight, for DetailRouteButton to press.
+private struct DetailRouteHost: View {
+    let bridge: RouteButtonBridge
+    @AppStorage("castEnabled") private var castEnabled = true
+
+    var body: some View {
+        ZStack {
+            AirPlayButton(bridge: bridge)
+            if castEnabled, CastManager.shared.isCastAvailable { CastButton(bridge: bridge) }
+        }
+        .frame(width: 1, height: 1)
+        .clipped()
+        .opacity(0.02)
+        .accessibilityHidden(true)
+        .allowsHitTesting(false)
     }
 }
 

@@ -512,6 +512,14 @@ struct PlayerView: View {
             artistItem.extendedLanguageTag = "und"
             items.append(artistItem)
         }
+        if let artwork = model.nowPlayingArtwork?.jpegData(compressionQuality: 0.8) {
+            let artworkItem = AVMutableMetadataItem()
+            artworkItem.identifier = .commonIdentifierArtwork
+            artworkItem.value = artwork as NSData
+            artworkItem.dataType = kCMMetadataBaseDataType_JPEG as String
+            artworkItem.extendedLanguageTag = "und"
+            items.append(artworkItem)
+        }
         return items
     }
 
@@ -554,6 +562,8 @@ extension PlayerView {
     /// software route and VLC keep the picture here and send only the sound.
     func watchAirPlay() async {
         var toldPictureStaysHere = false
+        // The item the TV's card was last written for, and whether it had the poster yet.
+        var cardWritten: (item: ObjectIdentifier, hasArtwork: Bool)?
         while !Task.isCancelled {
             let aether = model.player as? AetherEnginePlayer
             let avPlayer = (model.player as? AVFoundationPlayer)?.player ?? aether?.nativePlayerLayer?.player
@@ -563,8 +573,21 @@ extension PlayerView {
             // AirPlay picked from the video player is taken as a screen. Left unsaid, Aether keeps
             // Dolby Vision with an enhancement layer and interlaced video here and sends the sound.
             aether?.setAirPlayReceiverShowsVideo(name != nil)
+            // A pause on AirPlay outlasts the phone locking; letting the engine release the paused
+            // video then ended the TV's session.
+            aether?.setRetainsPausedVideoInBackground(external)
+            // Aether's own AVPlayer gets the same card as AVFoundation's, and either gets the
+            // poster once it has loaded.
+            if external, let currentItem = avPlayer?.currentItem {
+                let hasArtwork = model.nowPlayingArtwork != nil
+                if cardWritten?.item != ObjectIdentifier(currentItem) || cardWritten?.hasArtwork != hasArtwork {
+                    currentItem.externalMetadata = airPlayExternalMetadata()
+                    cardWritten = (ObjectIdentifier(currentItem), hasArtwork)
+                }
+            }
             let route = external ? (name ?? String(localized: "AirPlay")) : nil
             if route != airPlayRoute { withAnimation(DT.Animation.fast) { airPlayRoute = route } }
+            model.airPlayRouteChanged(isActive: route != nil)
             // Decoded in software: nothing can send this picture, so say why the TV shows none.
             let staysHere = aether?.airPlayPictureStaysLocal ?? false
             if staysHere, !toldPictureStaysHere {

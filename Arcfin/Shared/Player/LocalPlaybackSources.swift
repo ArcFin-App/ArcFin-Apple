@@ -180,7 +180,19 @@ final class DownloadPlaybackSource: PlaybackSource {
         itemId == downloadedItem.itemId ? downloadedItem : episodes[itemId]
     }
 
-    var capabilities: PlaybackCapabilities { .local }
+    /// A Cast device can't reach a file on this device, so it plays the server's copy of the
+    /// same title, while the profile the download was made with is the one signed in.
+    var capabilities: PlaybackCapabilities {
+        var capabilities = PlaybackCapabilities.local
+        capabilities.casting = authManager?.state.credential.map {
+            Self.serverCanCast(downloadedItem, credentialID: $0.id.uuidString, userID: $0.userID)
+        } ?? false
+        return capabilities
+    }
+
+    nonisolated static func serverCanCast(_ download: DownloadedItem, credentialID: String, userID: String) -> Bool {
+        download.serverId == credentialID && download.userId == userID
+    }
     var isLocal: Bool { true }
     /// AVFoundation can't open most files' containers, so a file stays on Aether unless VLC is picked.
     func engine(for preference: PlaybackEngineKind) -> PlaybackEngineKind { preference == .vlc ? .vlc : .aether }

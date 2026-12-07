@@ -11,8 +11,9 @@ import GoogleCast
 /// `#if canImport(GoogleCast)` no-ops on other platforms rather than needing every call
 /// site in the app to wrap itself in its own platform check.
 ///
-/// Scope: casts to Google's default styled media receiver (no custom receiver app
-/// registered for Arcfin) via a direct, pre-authenticated stream URL — the receiver plays
+/// Casts to Arcfin's own receiver (its splash, loading and idle screens on the TV, served from
+/// arcfin.psmattas.com/cast/receiver/) once its app ID is in Info.plist, and to Google's default
+/// styled media receiver until then. Either way via a direct, pre-authenticated stream URL — the receiver plays
 /// the URL itself, it isn't handed Arcfin's own Authorization header, so a URL with the
 /// token already embedded as a query parameter is required (JellyfinMediaClient's direct
 /// stream URLs already support this).
@@ -60,7 +61,9 @@ public final class CastManager: NSObject {
         #if canImport(GoogleCast)
         guard !didStart else { return }
         didStart = true
-        let criteria = GCKDiscoveryCriteria(applicationID: kGCKDefaultMediaReceiverApplicationID)
+        let receiver = Self.receiverApplicationID(
+            infoValue: Bundle.main.object(forInfoDictionaryKey: Self.receiverInfoKey)) ?? kGCKDefaultMediaReceiverApplicationID
+        let criteria = GCKDiscoveryCriteria(applicationID: receiver)
         let options = GCKCastOptions(discoveryCriteria: criteria)
         GCKCastContext.setSharedInstanceWith(options)
         GCKCastContext.sharedInstance().sessionManager.add(self)
@@ -72,6 +75,18 @@ public final class CastManager: NSObject {
             }
         }
         #endif
+    }
+
+    /// Info.plist's Arcfin receiver app ID, from the Google Cast SDK Developer Console. Its
+    /// `_<ID>._googlecast._tcp` entry has to be in NSBonjourServices too, or iOS hides the TVs.
+    public nonisolated static let receiverInfoKey = "ArcfinCastReceiverAppID"
+
+    /// The Arcfin receiver's app ID when one is set: eight hexadecimal digits. nil means
+    /// Google's default receiver.
+    public nonisolated static func receiverApplicationID(infoValue: Any?) -> String? {
+        guard let id = (infoValue as? String)?.trimmingCharacters(in: .whitespaces).uppercased(),
+              id.count == 8, id.allSatisfy(\.isHexDigit) else { return nil }
+        return id
     }
 
     // MARK: - Media control

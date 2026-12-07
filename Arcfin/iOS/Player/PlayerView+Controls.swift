@@ -565,32 +565,13 @@ extension PlayerView {
             .buttonStyle(.plain)
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
 
-            HStack(spacing: 12) {
-                if let audio = model.playbackInfo?.audioStreams, audio.count > 1 {
-                    Menu {
-                        Picker("Audio", selection: Binding(
-                            get: { model.selectedAudioIndex ?? model.playbackInfo?.defaultAudioStreamIndex ?? audio[0].index },
-                            set: { model.changeTrack(audioIndex: $0) }
-                        )) {
-                            ForEach(audio, id: \.index) { Text($0.displayTitle ?? $0.language ?? String(localized: "Track \($0.index)")).tag($0.index) }
-                        }
-                    } label: {
-                        castTrackLabel("Audio", systemImage: "speaker.wave.2")
-                    }
+            // The player's own sheet: every track, subtitle styles and search. A subtitle picked
+            // here is burned into the stream, since the TV shows nothing drawn on this screen.
+            if let info = model.playbackInfo, !info.audioStreams.isEmpty || !info.subtitleStreams.isEmpty {
+                Button { showTrackMenu = true } label: {
+                    castTrackLabel("Audio & Subtitles", systemImage: "captions.bubble")
                 }
-                if let subs = model.playbackInfo?.subtitleStreams, !subs.isEmpty {
-                    Menu {
-                        Picker("Subtitles", selection: Binding(
-                            get: { model.selectedSubtitleIndex ?? -1 },
-                            set: { model.changeTrack(subtitleIndex: .some($0 < 0 ? nil : $0)) }
-                        )) {
-                            Text("Off").tag(-1)
-                            ForEach(subs, id: \.index) { Text($0.displayTitle ?? $0.language ?? String(localized: "Track \($0.index)")).tag($0.index) }
-                        }
-                    } label: {
-                        castTrackLabel("Subtitles", systemImage: "captions.bubble")
-                    }
-                }
+                .buttonStyle(.plain)
             }
 
             Button { routeBridge.fireAirPlay() } label: {
@@ -747,10 +728,10 @@ extension PlayerView {
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
 
             HStack(spacing: 12) {
-                if let audio = model.playbackInfo?.audioStreams, audio.count > 1 {
+                if let audio = model.castTrackInfo?.audioStreams, audio.count > 1 {
                     Menu {
                         Picker("Audio", selection: Binding(
-                            get: { model.selectedAudioIndex ?? model.playbackInfo?.defaultAudioStreamIndex ?? audio[0].index },
+                            get: { model.castSelectedAudioIndex ?? model.castTrackInfo?.defaultAudioStreamIndex ?? audio[0].index },
                             set: { model.selectCastAudio(index: $0) }
                         )) {
                             ForEach(audio, id: \.index) { Text($0.displayTitle ?? $0.language ?? String(localized: "Track \($0.index)")).tag($0.index) }
@@ -759,10 +740,10 @@ extension PlayerView {
                         castTrackLabel("Audio", systemImage: "speaker.wave.2")
                     }
                 }
-                if let subs = model.playbackInfo?.subtitleStreams, !subs.isEmpty {
+                if let subs = model.castTrackInfo?.subtitleStreams, !subs.isEmpty {
                     Menu {
                         Picker("Subtitles", selection: Binding(
-                            get: { model.selectedSubtitleIndex ?? -1 },
+                            get: { model.castSelectedSubtitleIndex ?? -1 },
                             set: { model.selectCastSubtitle(index: $0 < 0 ? nil : $0) }
                         )) {
                             Text("Off").tag(-1)
@@ -968,8 +949,10 @@ struct PlayerMoreMenu: View, Equatable {
             }
 
             if canCast {
+                // "Cast" alone is the catalog's word for a film's cast, which the other languages
+                // translate as the actors.
                 Button { routeBridge.fireCast() } label: {
-                    Label("Cast", systemImage: "tv")
+                    Label("Google Cast", systemImage: "tv")
                 }
             }
             Button { routeBridge.fireAirPlay() } label: {

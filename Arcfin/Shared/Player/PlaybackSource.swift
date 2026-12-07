@@ -38,6 +38,8 @@ struct PlaybackInfoRequest {
     var subtitleStreamIndex: Int?
     var forCast = false
     var nativeDecoder = false
+    /// The chosen subtitle burned into the picture: on AirPlay the TV shows only the stream.
+    var burnInSubtitles = false
 }
 
 /// The title's page details the player uses: previews, chapters, cast, rating and genres.
@@ -164,7 +166,8 @@ final class ServerPlaybackSource: PlaybackSource {
         return try await client.getPlaybackInfo(
             credential: credential, authHeader: authHeader, itemId: item.id, mediaSourceId: request.mediaSourceId,
             quality: request.quality, audioStreamIndex: request.audioStreamIndex,
-            subtitleStreamIndex: request.subtitleStreamIndex, forCast: request.forCast, nativeDecoder: request.nativeDecoder
+            subtitleStreamIndex: request.subtitleStreamIndex, forCast: request.forCast, nativeDecoder: request.nativeDecoder,
+            burnInSubtitles: request.burnInSubtitles
         )
     }
 
