@@ -104,10 +104,9 @@ def body() -> str:
             "This is a new build of an existing version, so Apple's TestFlight review is usually done "
             "**within 24 hours**, though it can take as long as a new version (up to 3 days).")
     platforms = "%20%7C%20".join(BADGES[p] for p in UPLOADED)
+    # No TestFlight button: a nightly is for the internal beta. The button and a "Promoted to the
+    # public beta" line are added by hand if it goes on to the public beta (ARCHITECTURE.md).
     return "\n".join([
-        '[<img src="https://git.psmattas.com/ArcFin/ArcFin/media/branch/main/assets/badges/testflight-badge.png" '
-        'alt="Available on TestFlight" height="48">](https://testflight.apple.com/join/kkC58n2w)',
-        "",
         f"![Version](https://img.shields.io/badge/version-{VERSION}%20(build%20{BUILD})-blue) "
         f"![Platform](https://img.shields.io/badge/platform-{platforms}-lightgrey?logo=apple&logoColor=white)",
         "",
@@ -118,9 +117,10 @@ def body() -> str:
         ">",
         f"> {wait}",
         ">",
-        "> - **Already testing Arcfin?** TestFlight updates you automatically once Apple approves it.",
-        "> - **Joining TestFlight now?** You'll get the previous build first, and this one arrives once Apple "
-        "approves and releases it.",
+        "> - **In the internal beta?** TestFlight updates you automatically once Apple approves it.",
+        "> - **Not in the internal beta?** Seats are by invitation: email support.arcfin@psmattas.com. "
+        "Otherwise this build reaches the public beta once the internal testers approve it, and the App "
+        "Store after that.",
         ">",
         "> Thanks for your patience.",
         "",

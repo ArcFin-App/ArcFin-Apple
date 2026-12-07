@@ -1,6 +1,6 @@
 # Testing Arcfin
 
-Arcfin isn't on the App Store yet. It's in beta on TestFlight, in two groups: a small internal beta that gets every new build first, and a public beta that anyone can join. You need your own [Jellyfin](https://jellyfin.org) server, or an account on one.
+Arcfin is on the [App Store](https://apps.apple.com/us/app/arcfin/id6813273961). Before a build gets there, it's tested in two beta groups on TestFlight: a small internal beta that gets every new build first, and a public beta that anyone can join. You need your own [Jellyfin](https://jellyfin.org) server, or an account on one.
 
 - [Public beta](#public-beta)
 - [Internal beta](#internal-beta)
@@ -10,9 +10,9 @@ Arcfin isn't on the App Store yet. It's in beta on TestFlight, in two groups: a 
 
 ## Public beta
 
-Anyone can join on **[TestFlight](https://testflight.apple.com/join/kkC58n2w)**. Install TestFlight from the App Store, open the invite on your iPhone, iPad, Mac or Apple TV, and you'll get each new build automatically.
+Anyone can join on **[TestFlight](https://testflight.apple.com/join/kkC58n2w)**. Install TestFlight from the App Store, open the invite on your iPhone, iPad, Mac or Apple TV, and you'll get each new build automatically. It gets the builds the internal testers have approved, before they reach the App Store.
 
-Public builds go through Apple's TestFlight review first. A new version usually takes 1 to 3 days; a new build of an existing version is usually through within a day, but can take as long. The [release notes](https://git.psmattas.com/ArcFin/ArcFin/releases) list what's in each build.
+Public beta builds go through Apple's TestFlight review first. A new version usually takes 1 to 3 days; a new build of an existing version is usually through within a day, but can take as long. The [release notes](https://git.psmattas.com/ArcFin/ArcFin/releases) list what's in each build.
 
 ## Internal beta
 
@@ -26,21 +26,13 @@ Internal testers get a **nightly build**. Every night at midnight Irish time, if
 
 ## How releases work
 
-**Until the App Store release**
-
-- **0.5.0** brings the last big batch of features.
-- **0.5.1** is the last beta. It adds no new features: it's for stability fixes, and tests covering everything Arcfin does.
-- Once testers are happy with 0.5.1, it goes to Apple for review. When Apple approves it, that build is Arcfin's first App Store release.
-
-**After the App Store release**
-
-Arcfin moves to a rolling cycle. New features and improvements go through three stages:
+0.5.1 was the last beta before the App Store, and Arcfin's first App Store release. Since then, new features and improvements go through three stages:
 
 1. **Nightly builds** go to the [internal beta](#internal-beta) every night something has changed. Anyone can ask for a seat.
 2. **Approved nightlies** go to the [public beta](#public-beta) on TestFlight, once the internal testers have used a nightly and approved it. It's the same invite link, so nothing changes if you've already joined.
 3. **App Store updates** reach everyone once both beta groups have used a build without problems.
 
-The same build moves through all three: nothing is rebuilt on the way to the App Store. Every build has a pre-release on the [Releases](https://git.psmattas.com/ArcFin/ArcFin/releases) page with what changed, and a build that reached the App Store is a full release there.
+The same build moves through all three: nothing is rebuilt on the way to the App Store. Every build has a pre-release on the [Releases](https://git.psmattas.com/ArcFin/ArcFin/releases) page with what changed. A build that reached the public beta says so and links to TestFlight, and a build that reached the App Store is a full release there.
 
 **Security fixes** skip the wait. They go out as fast as the targets in [SECURITY.md](../SECURITY.md#what-happens-next), on TestFlight and on the App Store.
 
@@ -57,4 +49,4 @@ Screen recordings help a lot for anything visual. **Settings › About › Share
 
 ## Thank you, testers
 
-Between 100 and 150 people have been testing Arcfin on TestFlight, reporting bugs and suggesting ideas. Arcfin wouldn't be what it is without you. Thank you.
+Between 100 and 150 people tested Arcfin on TestFlight on its way to the App Store, reporting bugs and suggesting ideas. Arcfin wouldn't be what it is without you. Thank you.
