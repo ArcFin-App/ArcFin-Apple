@@ -18,7 +18,7 @@ Arcfin's home is [git.psmattas.com/ArcFin/ArcFin](https://git.psmattas.com/ArcFi
 ## Ways to help
 
 - **Report a bug or suggest a feature** with the [issue templates](https://git.psmattas.com/ArcFin/ArcFin/issues/new/choose).
-- **Test the beta** on [TestFlight](https://testflight.apple.com/join/kkC58n2w) and report what breaks.
+- **Test new builds** in the [public beta](https://testflight.apple.com/join/kkC58n2w) on TestFlight, before they reach the App Store, and report what breaks. See [Testing Arcfin](docs/TESTING.md).
 - **Translate**, or check one of the machine-made translations. See [Translating Arcfin](#translating-arcfin).
 - **Fix or build something.** New here? Start with [Start here: good first issues](https://git.psmattas.com/ArcFin/ArcFin/issues/255), pinned at the top of the issue list. It links every open issue labelled [`Good First Issue`](https://git.psmattas.com/ArcFin/ArcFin/issues?state=open&labels=1253): small, already agreed, and saying where to start. After that, any issue labelled `Reviewed/Confirmed` with a priority is open for work.
 - **Improve the docs.** Typos and unclear wording count.
@@ -91,11 +91,11 @@ Each screen has its own view per platform over shared logic ([#198](https://git.
 |---|---|
 | `main` | The only long-lived branch. Everything merges here through pull requests, and it should always build and run |
 | `feat/…`, `fix/…`, `docs/…`, `ci/…`, `l10n/…` | Your work, branched from an up-to-date `main` |
-| `hotfix/…` | An urgent fix for a build already on TestFlight, branched from that build's tag (`v0.5.1-build-3.261128.1503`) |
+| `hotfix/…` | An urgent fix for a build already on the App Store or TestFlight, branched from that build's tag (`v0.5.1-build-3.261128.1503`) |
 
 Branch from `main` and open your pull request against `main`.
 
-**Releases** aren't branches, and nobody tags by hand. A version or build bump is a small pull request that sets the version and build number. Every night `main` has changed, CI builds it for all three platforms and tags the commit it built, signed by the Arcfin bot, for example `v0.5.1-build-3.261128.1503`: the version, the project's build number and the UTC date and time of that night's build, which is also the build number on TestFlight. Each tag has a pre-release on the Releases page. A build that goes to the App Store becomes a full release, so the full releases mark exactly what shipped.
+**Releases** aren't branches, and nobody tags by hand. A version or build bump is a small pull request that sets the version and build number. Every night `main` has changed, CI builds it for all three platforms and tags the commit it built, signed by the Arcfin bot, for example `v0.5.1-build-3.261128.1503`: the version, the project's build number and the UTC date and time of that night's build, which is also the build number on TestFlight. Each tag has a pre-release on the Releases page, for the internal beta. A build the internal testers approve goes to the public beta (its release then says so and links to TestFlight), and a build that goes to the App Store becomes a full release, so the full releases mark exactly what shipped.
 
 ## Pull requests
 

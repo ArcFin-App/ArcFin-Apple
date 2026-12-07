@@ -23,7 +23,7 @@ If the report contains sensitive details, say so in your first email and we can 
 | Acknowledgement of your report | Within 48 hours |
 | First assessment: confirmed or not, and how severe | Within 7 days |
 | A fix on TestFlight for a confirmed critical or high-severity problem | Within 30 days |
-| The same fix on the App Store, once Arcfin is there | As soon as Apple's review allows, without waiting for the usual release cycle |
+| The same fix on the App Store | As soon as Apple's review allows, without waiting for the usual release cycle |
 | A fix for other confirmed problems | In a following release, usually within 90 days |
 
 Arcfin is maintained by one person, so these are targets rather than guarantees. You'll get an update at least every two weeks until the report is closed.
@@ -32,7 +32,7 @@ Arcfin is maintained by one person, so these are targets rather than guarantees.
 
 Arcfin follows coordinated disclosure.
 
-- Please give us a reasonable time to ship a fix before you publish anything, normally **90 days** from your report, or sooner once a fix is on TestFlight.
+- Please give us a reasonable time to ship a fix before you publish anything, normally **90 days** from your report, or sooner once a fix is on the App Store.
 - Once the fix has shipped, we publish the details in the release notes and credit you, unless you'd rather we didn't.
 - If a problem is being actively exploited, we may disclose it sooner so people can protect themselves.
 
@@ -49,12 +49,12 @@ This covers Arcfin only. Servers and services that Arcfin connects to have their
 
 ## Supported versions
 
-Only the **latest build on TestFlight** and, from the first App Store release (0.5.1), the **latest App Store version** get security fixes. Older builds and versions don't. TestFlight and the App Store update people automatically.
+Only the **latest App Store version** and the **latest build on TestFlight** get security fixes. Older builds and versions don't. TestFlight and the App Store update people automatically.
 
 | Version | Supported |
 |---|---|
+| Latest App Store version | Yes |
 | Latest TestFlight build | Yes |
-| Latest App Store version (from 0.5.1) | Yes |
 | Older builds and versions | No |
 
 ## Scope
