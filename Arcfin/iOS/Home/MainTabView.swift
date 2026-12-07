@@ -162,6 +162,19 @@ private struct CastMiniControllerAccessory: ViewModifier {
             .onChange(of: AppServices.remoteSessions.refreshCount) {
                 Task { await RemotePlaybackActivity.shared.sync() }
             }
+            // The Lock Screen's activity follows the cast: what's on, paused or not, and where
+            // it is every few seconds (the activity's bar moves on by itself in between).
+            .onChange(of: castActivityKey) {
+                Task { await RemotePlaybackActivity.shared.sync() }
+            }
+    }
+
+    private var castActivityKey: String {
+        let cast = CastManager.shared
+        guard cast.isConnected else { return "" }
+        return [cast.nowPlayingItemID ?? "", cast.isPaused ? "paused" : "playing",
+                String(Int(cast.nowPlayingDurationSeconds ?? 0)), String(Int((cast.lastKnownPositionSeconds ?? 0) / 5))]
+            .joined(separator: "|")
     }
 
     @ViewBuilder

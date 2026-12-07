@@ -36,6 +36,11 @@ public final class CastManager: NSObject {
     /// The Jellyfin item on the receiver, so the mini controller can reopen its player. Sent
     /// along as the media's customData, so a session resumed after a relaunch still has it.
     public private(set) var nowPlayingItemID: String?
+    /// The line under the title (a show and episode, an artist), the length and the artwork of
+    /// what's on the receiver, for the Lock Screen's Live Activity.
+    public private(set) var nowPlayingSubtitle: String?
+    public private(set) var nowPlayingDurationSeconds: TimeInterval?
+    public private(set) var nowPlayingImageURL: URL?
     /// Bumps each time the receiver reports the loaded item played to its end — observers
     /// use the change as an event (e.g. to cast the next episode); the value itself is
     /// meaningless.
@@ -65,6 +70,8 @@ public final class CastManager: NSObject {
             infoValue: Bundle.main.object(forInfoDictionaryKey: Self.receiverInfoKey)) ?? kGCKDefaultMediaReceiverApplicationID
         let criteria = GCKDiscoveryCriteria(applicationID: receiver)
         let options = GCKCastOptions(discoveryCriteria: criteria)
+        // The phone's volume buttons turn the TV up and down while casting, as in other apps.
+        options.physicalVolumeButtonsWillControlDeviceVolume = true
         GCKCastContext.setSharedInstanceWith(options)
         GCKCastContext.sharedInstance().sessionManager.add(self)
         isCastAvailable = true
@@ -105,16 +112,58 @@ public final class CastManager: NSObject {
         }
     }
 
+    /// How subtitles look on the TV, from the player's own subtitle settings. Colours are CSS
+    /// hex with alpha (#RRGGBBAA), which is what the receiver takes.
+    public struct SubtitleStyle: Sendable, Equatable {
+        public enum Edge: Sendable, Equatable { case none, outline }
+        public let fontScale: Double
+        public let foreground: String
+        public let background: String
+        public let edge: Edge
+
+        public init(fontScale: Double, foreground: String, background: String, edge: Edge) {
+            self.fontScale = fontScale
+            self.foreground = foreground
+            self.background = background
+            self.edge = edge
+        }
+
+        #if canImport(GoogleCast)
+        var trackStyle: GCKMediaTextTrackStyle {
+            let style = GCKMediaTextTrackStyle.createDefault()
+            style.fontScale = fontScale
+            style.foregroundColor = GCKColor(cssString: foreground)
+            style.backgroundColor = GCKColor(cssString: background)
+            style.edgeType = edge == .outline ? .outline : .none
+            style.edgeColor = GCKColor(cssString: "#000000FF")
+            style.windowType = .none
+            style.fontGenericFamily = .sansSerif
+            return style
+        }
+        #endif
+    }
+
+    /// Restyles the subtitles on the TV without reloading what's playing.
+    public func setSubtitleStyle(_ style: SubtitleStyle) {
+        #if canImport(GoogleCast)
+        GCKCastContext.sharedInstance().sessionManager.currentSession?.remoteMediaClient?.setTextTrackStyle(style.trackStyle)
+        #endif
+    }
+
     public func loadMedia(
         itemID: String, streamURL: URL, title: String, subtitle: String?, posterImageURL: URL?,
         contentType: String, startPositionSeconds: TimeInterval,
         subtitleTracks: [SubtitleTrack] = [], activeSubtitleTrackID: Int? = nil,
+        subtitleStyle: SubtitleStyle? = nil,
         isTransportStreamHLS: Bool = false, isLive: Bool = false
     ) {
         #if canImport(GoogleCast)
         guard let client = GCKCastContext.sharedInstance().sessionManager.currentSession?.remoteMediaClient else { return }
         nowPlayingTitle = title
         nowPlayingItemID = itemID
+        nowPlayingSubtitle = subtitle
+        nowPlayingImageURL = posterImageURL
+        nowPlayingDurationSeconds = nil
 
         let metadata = GCKMediaMetadata(metadataType: .movie)
         metadata.setString(title, forKey: kGCKMetadataKeyTitle)
@@ -132,6 +181,7 @@ public final class CastManager: NSObject {
             infoBuilder.hlsSegmentFormat = .TS_AAC
             infoBuilder.hlsVideoSegmentFormat = .MPEG2_TS
         }
+        if let subtitleStyle { infoBuilder.textTrackStyle = subtitleStyle.trackStyle }
         infoBuilder.mediaTracks = subtitleTracks.compactMap {
             GCKMediaTrack(
                 identifier: $0.id, contentIdentifier: $0.url.absoluteString, contentType: "text/vtt",
@@ -156,6 +206,9 @@ public final class CastManager: NSObject {
         guard let client = GCKCastContext.sharedInstance().sessionManager.currentSession?.remoteMediaClient else { return }
         nowPlayingTitle = title
         nowPlayingItemID = itemID
+        nowPlayingSubtitle = artist
+        nowPlayingImageURL = artworkURL
+        nowPlayingDurationSeconds = nil
         let metadata = GCKMediaMetadata(metadataType: .musicTrack)
         metadata.setString(title, forKey: kGCKMetadataKeyTitle)
         if let artist { metadata.setString(artist, forKey: kGCKMetadataKeyArtist) }
@@ -282,6 +335,9 @@ extension CastManager: GCKSessionManagerListener {
             deviceName = nil
             nowPlayingTitle = nil
             nowPlayingItemID = nil
+            nowPlayingSubtitle = nil
+            nowPlayingDurationSeconds = nil
+            nowPlayingImageURL = nil
         }
     }
 
@@ -302,7 +358,14 @@ extension CastManager: GCKRemoteMediaClientListener {
         let info = mediaStatus?.mediaInformation
         let title = info?.metadata?.string(forKey: kGCKMetadataKeyTitle)
         let itemID = (info?.customData as? [String: Any])?[Self.itemIDKey] as? String
+        let duration = info?.streamDuration
+        let subtitle = info?.metadata?.string(forKey: kGCKMetadataKeySubtitle) ?? info?.metadata?.string(forKey: kGCKMetadataKeyArtist)
+        let imageURL = (info?.metadata?.images().first as? GCKImage)?.url
         MainActor.assumeIsolated {
+            if nowPlayingSubtitle == nil, let subtitle { nowPlayingSubtitle = subtitle }
+            if nowPlayingImageURL == nil, let imageURL { nowPlayingImageURL = imageURL }
+            // Infinity for a live stream, which has no end to show.
+            if let duration, duration.isFinite, duration > 0 { nowPlayingDurationSeconds = duration }
             // Fills in what a resumed session doesn't know; a load from here already set both.
             if nowPlayingTitle == nil, let title { nowPlayingTitle = title }
             if nowPlayingItemID == nil, let itemID { nowPlayingItemID = itemID }

@@ -505,12 +505,22 @@ final class RemotePlaybackActivity {
         }
     }
 
+    /// The activity's session while casting from this phone, which has no Jellyfin session of
+    /// its own to name.
+    static let castSessionID = "arcfin.cast"
+
     private func perform(_ action: RemotePlaybackAction, sessionID: String) async {
         // A Lock Screen button can launch the app in the background, before the stored
         // sign-in has been read.
         await AppServices.authManager.checkStoredAuthOnce()
         // While the app lock is up, the buttons do nothing, like the music widget's.
         if await AppServices.isLocked() { return }
+        if sessionID == Self.castSessionID {
+            performOnCast(action)
+            try? await Task.sleep(for: .milliseconds(800))
+            await sync()
+            return
+        }
         let remote = AppServices.remoteSessions
         remote.attach(AppServices.authManager)
         remote.selectedID = sessionID
@@ -529,14 +539,46 @@ final class RemotePlaybackActivity {
         await sync()
     }
 
+    private func performOnCast(_ action: RemotePlaybackAction) {
+        let cast = CastManager.shared
+        let defaults = UserDefaults.standard
+        let position = cast.currentPositionSeconds() ?? cast.lastKnownPositionSeconds ?? 0
+        switch action {
+        case .playPause: cast.togglePlayPause()
+        case .skipBackward: cast.seek(toSeconds: max(position - Double((defaults.object(forKey: "skipBackwardSeconds") as? Int) ?? 10), 0))
+        case .skipForward: cast.seek(toSeconds: position + Double((defaults.object(forKey: "skipForwardSeconds") as? Int) ?? 10))
+        case .volumeDown: cast.setVolume(cast.volume - 0.1)
+        case .volumeUp: cast.setVolume(cast.volume + 0.1)
+        }
+    }
+
+    /// What's casting from this phone, which comes before another device's session: the
+    /// phone is in someone's hand, controlling the TV in front of them.
+    private func castState() async -> Attributes.ContentState? {
+        let cast = CastManager.shared
+        guard cast.isConnected, let title = cast.nowPlayingTitle, let itemID = cast.nowPlayingItemID else { return nil }
+        if artworkItemID != itemID {
+            artworkItemID = itemID
+            if let url = cast.nowPlayingImageURL { artwork = await Self.thumbnail(from: url) } else { artwork = nil }
+        }
+        return Attributes.ContentState(
+            title: title, subtitle: cast.nowPlayingSubtitle, deviceName: cast.deviceName ?? String(localized: "TV"),
+            isPaused: cast.isPaused, positionSeconds: cast.lastKnownPositionSeconds ?? 0,
+            durationSeconds: cast.nowPlayingDurationSeconds ?? 0, updatedAt: .now, artwork: artwork)
+    }
+
     /// Matches the activity to what the list says: started, updated, or ended.
     func sync() async {
+        if let castState = await castState() {
+            guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
+            await show(castState, sessionID: Self.castSessionID)
+            return
+        }
         guard let session = AppServices.remoteSessions.selected else {
             await end()
             return
         }
         guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
-        if let activity, activity.attributes.sessionID != session.id { await end() }
         if artworkItemID != session.nowPlayingItemId {
             artworkItemID = session.nowPlayingItemId
             artwork = await thumbnail(for: session)
@@ -551,6 +593,11 @@ final class RemotePlaybackActivity {
             updatedAt: .now,
             artwork: artwork
         )
+        await show(state, sessionID: session.id)
+    }
+
+    private func show(_ state: Attributes.ContentState, sessionID: String) async {
+        if let activity, activity.attributes.sessionID != sessionID { await end() }
         // Paused (or no runtime) has no end to go stale after, so it goes stale a few minutes
         // after the last word from the server: once the app stops refreshing, a session that
         // since stopped is marked stale instead of looking current for hours.
@@ -560,7 +607,7 @@ final class RemotePlaybackActivity {
             guard needsUpdate(state) else { return }
             await activity.update(content)
         } else {
-            activity = try? Activity.request(attributes: Attributes(sessionID: session.id), content: content)
+            activity = try? Activity.request(attributes: Attributes(sessionID: sessionID), content: content)
         }
         shown = state
     }
@@ -589,8 +636,12 @@ final class RemotePlaybackActivity {
     }
 
     private func thumbnail(for session: JellyfinSession) async -> Data? {
-        guard let url = AppServices.remoteSessions.artworkURL(for: session, type: "Primary", width: 160),
-              let data = await URLSession.arcfin.imageData(from: url),
+        guard let url = AppServices.remoteSessions.artworkURL(for: session, type: "Primary", width: 160) else { return nil }
+        return await Self.thumbnail(from: url)
+    }
+
+    private static func thumbnail(from url: URL) async -> Data? {
+        guard let data = await URLSession.arcfin.imageData(from: url),
               let image = UIImage(data: data),
               let small = await image.byPreparingThumbnail(ofSize: CGSize(width: 64, height: 64 * image.size.height / max(image.size.width, 1)))
         else { return nil }

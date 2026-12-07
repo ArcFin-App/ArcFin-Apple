@@ -1221,6 +1221,7 @@ final class PlayerModel {
                 startPositionSeconds: startSeconds,
                 subtitleTracks: tracks,
                 activeSubtitleTrackID: tracks.contains { $0.id == subtitleIndex } ? subtitleIndex : nil,
+                subtitleStyle: .current,
                 isTransportStreamHLS: url.pathExtension.lowercased() == "m3u8",
                 isLive: isLive
             )
@@ -1795,7 +1796,7 @@ final class PlayerModel {
 
     private func startAutoSkip(kind: String) {
         autoSkipTask?.cancel()
-        guard player.status == .playing else {
+        guard isEffectivelyPlaying else {
             autoSkipCountdown = nil
             autoSkipHeldByPause = kind
             return
@@ -1819,6 +1820,8 @@ final class PlayerModel {
         let endsTitle = (kind == "credits" || kind == "preview") && (duration == 0 || span.upperBound >= duration - 5)
         if endsTitle {
             if nextEpisode != nil { playNextEpisode() } else { Task { await finishPlayback() } }
+        } else if isCasting {
+            CastManager.shared.seek(toSeconds: span.upperBound)
         } else {
             Task { await player.seek(to: Int64(span.upperBound * 10_000_000)) }
         }
@@ -2495,7 +2498,7 @@ final class PlayerModel {
 
     /// The segment playback is in right now, if any, with its button label.
     var currentSkippable: (kind: String, label: String, span: ClosedRange<Double>)? {
-        let seconds = Double(player.positionTicks) / 10_000_000
+        let seconds = Double(skipPositionTicks) / 10_000_000
         guard seconds > 0.5 else { return nil }
         // Recap ("previously on") is the cold open ahead of the intro, so it's checked first.
         if let span = segments.recap, span.contains(seconds) { return ("recap", String(localized: "Skip Recap"), span) }
@@ -2511,6 +2514,20 @@ final class PlayerModel {
             return ("commercial", String(localized: "Skip Ad"), span)
         }
         return nil
+    }
+
+    /// Where playback is for the skip buttons: on the TV while casting, where the phone's own
+    /// player stays paused.
+    private var skipPositionTicks: Int64 {
+        isCasting ? Int64((CastManager.shared.lastKnownPositionSeconds ?? 0) * 10_000_000) : player.positionTicks
+    }
+
+    /// The TV reported where it is: skip buttons and automatic skips follow it as they follow
+    /// the phone's own player.
+    func castPositionChanged(seconds: Double) {
+        guard isCasting else { return }
+        autoSkipIfNeeded(positionTicks: Int64(seconds * 10_000_000))
+        refreshSkipButton()
     }
 
     /// What `currentSkippable` was at the last tick, kept so the screens don't read the
