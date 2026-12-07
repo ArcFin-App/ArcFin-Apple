@@ -8940,6 +8940,70 @@
         }
       }
     },
+    "AirPlay and Cast from a Title's Page" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AirPlay und Cast direkt von der Titelseite"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AirPlay y Cast desde la página del título"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AirPlay et Cast depuis la page d’un titre"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AirPlay e Cast dalla pagina del titolo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "作品ページからAirPlayとキャスト"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "작품 페이지에서 AirPlay 및 Cast"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AirPlay en Cast vanaf de pagina van een titel"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AirPlay e Cast na página do título"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AirPlay и Cast со страницы фильма"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "从作品页面使用隔空播放和投放"
+          }
+        }
+      }
+    },
     "AirPlay: %@" : {
       "localizations" : {
         "de" : {
@@ -9000,6 +9064,262 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "隔空播放：%@"
+          }
+        }
+      }
+    },
+    "Arcfin on Your TV" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Arcfin auf deinem Fernseher"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Arcfin en tu TV"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Arcfin sur votre TV"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Arcfin sulla tua TV"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "テレビでArcfin"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "TV에서 Arcfin"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Arcfin op je tv"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Arcfin na sua TV"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Arcfin на вашем телевизоре"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "电视上的 Arcfin"
+          }
+        }
+      }
+    },
+    "Cast Your Downloads" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Downloads übertragen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Transmite tus descargas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Diffusez vos téléchargements"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Trasmetti i tuoi download"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ダウンロードをキャスト"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "다운로드 항목 전송"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cast je downloads"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Transmita seus downloads"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Транслируйте загрузки"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "投放你的下载项"
+          }
+        }
+      }
+    },
+    "Casting to a Chromecast or Google TV shows Arcfin's own screens while your title starts and loads." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Beim Übertragen an einen Chromecast oder Google TV zeigt Arcfin eigene Bildschirme, während dein Titel startet und lädt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Al transmitir a un Chromecast o Google TV se muestran las pantallas propias de Arcfin mientras tu título empieza y carga."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "En diffusant vers un Chromecast ou un Google TV, les écrans d’Arcfin s’affichent pendant que votre titre démarre et se charge."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Trasmettendo a un Chromecast o a una Google TV compaiono le schermate di Arcfin mentre il titolo si avvia e si carica."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ChromecastやGoogle TVにキャストすると、作品の開始と読み込み中にArcfin独自の画面が表示されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Chromecast나 Google TV로 전송하면 작품이 시작되고 로드되는 동안 Arcfin 전용 화면이 표시됩니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bij casten naar een Chromecast of Google TV zie je de eigen schermen van Arcfin terwijl je titel start en laadt."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ao transmitir para um Chromecast ou Google TV, as telas do próprio Arcfin aparecem enquanto o título começa e carrega."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "При трансляции на Chromecast или Google TV, пока фильм запускается и загружается, показываются экраны Arcfin."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "投放到 Chromecast 或 Google TV 时，作品开始和载入期间会显示 Arcfin 自己的画面。"
+          }
+        }
+      }
+    },
+    "Choose audio and subtitles while a video plays on an AirPlay TV, and the subtitles now show on the TV itself." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wähle Audio und Untertitel, während ein Video auf einem AirPlay-Fernseher läuft – die Untertitel erscheinen jetzt auf dem Fernseher selbst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Elige audio y subtítulos mientras un vídeo se reproduce en una TV con AirPlay, y ahora los subtítulos aparecen en la propia TV."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Choisissez l’audio et les sous-titres pendant qu’une vidéo est lue sur une TV AirPlay : les sous-titres s’affichent désormais sur la TV elle-même."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Scegli audio e sottotitoli mentre un video è in riproduzione su una TV AirPlay: ora i sottotitoli compaiono sulla TV stessa."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AirPlay対応のテレビでビデオを再生中に音声と字幕を選べるようになり、字幕がテレビ自体に表示されるようになりました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AirPlay TV에서 비디오를 재생하는 동안 오디오와 자막을 선택할 수 있고, 이제 자막이 TV 자체에 표시됩니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Kies audio en ondertiteling terwijl een video op een AirPlay-tv speelt, en de ondertiteling staat nu op de tv zelf."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Escolha áudio e legendas enquanto um vídeo é reproduzido em uma TV com AirPlay, e agora as legendas aparecem na própria TV."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Выбирайте звук и субтитры, пока видео воспроизводится на телевизоре через AirPlay, — теперь субтитры показываются на самом телевизоре."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "在隔空播放的电视上播放视频时可以选择音频和字幕，而且字幕现在会显示在电视上。"
           }
         }
       }
@@ -9068,6 +9388,70 @@
         }
       }
     },
+    "Downloaded films and episodes can be cast too. The TV plays your server's copy, so your server needs to be reachable." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Auch heruntergeladene Filme und Folgen lassen sich übertragen. Der Fernseher spielt die Kopie von deinem Server ab, der dafür erreichbar sein muss."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Las películas y episodios descargados también se pueden transmitir. La TV reproduce la copia de tu servidor, así que este debe estar accesible."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Les films et épisodes téléchargés peuvent aussi être diffusés. La TV lit la copie de votre serveur, qui doit donc être joignable."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Anche i film e gli episodi scaricati si possono trasmettere. La TV riproduce la copia del tuo server, che deve quindi essere raggiungibile."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ダウンロードした映画やエピソードもキャストできます。テレビはサーバ上のコピーを再生するため、サーバに接続できる必要があります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "다운로드한 영화와 에피소드도 전송할 수 있습니다. TV는 서버의 사본을 재생하므로 서버에 연결할 수 있어야 합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gedownloade films en afleveringen kun je ook casten. De tv speelt de kopie van je server af, dus je server moet bereikbaar zijn."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Filmes e episódios baixados também podem ser transmitidos. A TV reproduz a cópia do seu servidor, então ele precisa estar acessível."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Загруженные фильмы и серии тоже можно транслировать. Телевизор воспроизводит копию с вашего сервера, поэтому сервер должен быть доступен."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "下载的电影和剧集也可以投放。电视播放的是服务器上的副本，因此你的服务器需要能够访问。"
+          }
+        }
+      }
+    },
     "Google Cast" : {
       "localizations" : {
         "de" : {
@@ -9128,6 +9512,134 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Google Cast"
+          }
+        }
+      }
+    },
+    "Subtitles on AirPlay" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Untertitel über AirPlay"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Subtítulos en AirPlay"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sous-titres sur AirPlay"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sottotitoli su AirPlay"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AirPlayで字幕"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AirPlay에서 자막"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ondertiteling via AirPlay"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Legendas no AirPlay"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Субтитры через AirPlay"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "隔空播放中的字幕"
+          }
+        }
+      }
+    },
+    "Tap the new button at the top of a film or episode, pick your TV, then Play, and it starts there. Share has moved into the More menu." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tippe oben bei einem Film oder einer Folge auf die neue Taste, wähle deinen Fernseher und dann Abspielen – schon startet es dort. Teilen ist ins Menü „Mehr“ umgezogen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Toca el nuevo botón en la parte superior de una película o episodio, elige tu TV y luego Reproducir, y empezará ahí. Compartir se ha movido al menú Más."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Touchez le nouveau bouton en haut d’un film ou d’un épisode, choisissez votre TV puis Lire : la lecture démarre dessus. Partager se trouve maintenant dans le menu Plus."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tocca il nuovo pulsante in alto in un film o in un episodio, scegli la TV e poi Riproduci: partirà lì. Condividi è stato spostato nel menu Altro."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "映画やエピソードの上部にある新しいボタンをタップしてテレビを選び、「再生」をタップするとテレビで再生が始まります。「共有」は「その他」メニューに移動しました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "영화나 에피소드 상단의 새 버튼을 탭하고 TV를 선택한 다음 재생을 탭하면 TV에서 재생이 시작됩니다. 공유는 더 보기 메뉴로 이동했습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tik op de nieuwe knop boven aan een film of aflevering, kies je tv en dan Speel af, en hij begint daar. Deel staat nu in het menu Meer."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Toque no novo botão no topo de um filme ou episódio, escolha a sua TV e depois Reproduzir, e ele começa lá. Compartilhar foi para o menu Mais."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Нажмите новую кнопку вверху страницы фильма или серии, выберите телевизор, затем «Воспроизвести» — и просмотр начнётся на нём. «Поделиться» теперь в меню «Ещё»."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "轻点电影或剧集顶部的新按钮，选择你的电视，然后轻点“播放”，就会在电视上开始播放。“共享”已移到“更多”菜单。"
           }
         }
       }
