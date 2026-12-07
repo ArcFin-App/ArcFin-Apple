@@ -1,22 +1,18 @@
 # Arcfin
 
-<img src="https://git.psmattas.com/ArcFin/ArcFin/media/branch/main/assets/badges/app-store-badge-black.svg" alt="App Store — coming with 0.5.1, not yet available" height="48" style="opacity:0.45">
-
-[<img src="https://git.psmattas.com/ArcFin/ArcFin/media/branch/main/assets/badges/testflight-badge.png" alt="Available on TestFlight" height="48">](https://testflight.apple.com/join/kkC58n2w)
-
-> **Not yet on the App Store.** Arcfin is in beta on [TestFlight](https://testflight.apple.com/join/kkC58n2w). Version 0.5.1, the last beta, goes to Apple for review and becomes the first App Store release. See [Testing Arcfin](docs/TESTING.md#how-releases-work).
+[<img src="https://git.psmattas.com/ArcFin/ArcFin/media/branch/main/assets/badges/app-store-badge-black.svg" alt="Download on the App Store" height="48">](https://apps.apple.com/us/app/arcfin/id6813273961)
 
 [![Build](https://git.psmattas.com/ArcFin/ArcFin/actions/workflows/build.yml/badge.svg?branch=main)](https://git.psmattas.com/ArcFin/ArcFin/actions?workflow=build.yml)
 [![Version](https://arcfin.psmattas.com/badges/version.svg?v=1)](https://git.psmattas.com/ArcFin/ArcFin/releases)
 [![Arcfin Sync plugin](https://arcfin.psmattas.com/badges/plugin.svg)](https://git.psmattas.com/ArcFin/Arcfin-Sync/releases)
-![Platform](https://img.shields.io/badge/platform-iOS%20%7C%20iPadOS%20%7C%20macOS%20%7C%20tvOS-lightgrey?logo=apple&logoColor=white)
+![Platform](https://img.shields.io/badge/platform-iOS%20%7C%20iPadOS%20%7C%20macOS%20%7C%20tvOS%20%7C%20watchOS-lightgrey?logo=apple&logoColor=white)
 ![Minimum OS](https://img.shields.io/badge/OS-26%2B-black?logo=apple&logoColor=white)
 ![Swift](https://img.shields.io/badge/Swift-6.0-F05138?logo=swift&logoColor=white)
 ![License](https://img.shields.io/badge/license-AGPL--3.0-blue)
 [![Listed on JellyWatch Hub](https://jellywatch.app/hub/arcfin/badge.svg)](https://jellywatch.app/hub/arcfin)
 [![Join our community on Reddit](https://img.shields.io/badge/Join%20our%20community-r%2Farcfin-FF4500?logo=reddit&logoColor=white)](https://www.reddit.com/r/arcfin)
 
-**A native Jellyfin client for iPhone, iPad, Mac and Apple TV.**
+**A native Jellyfin client for iPhone, iPad, Mac, Apple TV and Apple Watch.**
 
 Arcfin plays the movies, shows, music and live TV on your own Jellyfin server. It plays almost any file the server has, downloads titles for watching offline, and works with the rest of your Apple devices: AirPlay, Picture in Picture, SharePlay, Siri, widgets, Live Activities, CarPlay, Apple Watch and the Top Shelf.
 
@@ -30,9 +26,9 @@ Each platform gets an interface of its own rather than a stretched phone app: Li
 
 ## Get Arcfin
 
-Tap **Available on TestFlight** at the top to join the public beta, on your iPhone, iPad, Mac or Apple TV. You'll need your own [Jellyfin](https://jellyfin.org) server, or an account on one.
+Arcfin is on the **[App Store](https://apps.apple.com/us/app/arcfin/id6813273961)** for iPhone, iPad, Mac, Apple TV and Apple Watch, as one app. You'll need your own [Jellyfin](https://jellyfin.org) server, or an account on one.
 
-New builds reach a small internal beta first, every night something has changed, and go on to the public beta once those testers approve them. [Testing Arcfin](docs/TESTING.md) covers both betas, how to get an internal seat, how long Apple's review takes, and what happens after the App Store release.
+Want new things sooner? Join the **[public beta on TestFlight](https://testflight.apple.com/join/kkC58n2w)**. New builds reach a small internal beta first, every night something has changed, go on to the public beta once those testers approve them, and reach the App Store once both groups are happy. [Testing Arcfin](docs/TESTING.md) covers both betas, how to get an internal seat and how long Apple's review takes.
 
 ## Features
 
@@ -80,7 +76,7 @@ Code, translations, bug reports and testing are all welcome.
 
 - **Code:** new here? Pick an issue from [Start here: good first issues](https://git.psmattas.com/ArcFin/ArcFin/issues/255). Then read [CONTRIBUTING.md](CONTRIBUTING.md) for how to build, the project's conventions and the pull request process. [ARCHITECTURE.md](ARCHITECTURE.md) explains how the app fits together.
 - **Translations:** Arcfin's first ten translations were machine made and need native speakers to check them. See [Translating Arcfin](CONTRIBUTING.md#translating-arcfin).
-- **Testing:** join the [TestFlight beta](https://testflight.apple.com/join/kkC58n2w) and report what you find. See [Testing Arcfin](docs/TESTING.md).
+- **Testing:** join the [public beta](https://testflight.apple.com/join/kkC58n2w) on TestFlight and report what you find. See [Testing Arcfin](docs/TESTING.md).
 
 Every commit needs a DCO sign-off (`git commit -s`). Please follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
@@ -100,7 +96,7 @@ Arcfin is a player for media you own or have the right to watch. It doesn't prov
 
 Arcfin builds on the work of the [Jellyfin](https://jellyfin.org) project and these open-source projects, among others: [AetherEngine](https://github.com/superuser404notfound/AetherEngine), [SwiftVLC](https://github.com/harflabs/SwiftVLC) and [Nuke](https://github.com/kean/Nuke). The full list, with licenses, is in the app under **Settings › About › Legal & Licenses**, along with the Privacy Policy, Terms of Use and Data Protection notice.
 
-Thank you to the 100 to 150 people testing Arcfin on TestFlight. Arcfin wouldn't be what it is without you.
+Thank you to the 100 to 150 people who tested Arcfin on TestFlight on its way to the App Store, and to everyone still testing it. Arcfin wouldn't be what it is without you.
 
 ## More documentation
 
