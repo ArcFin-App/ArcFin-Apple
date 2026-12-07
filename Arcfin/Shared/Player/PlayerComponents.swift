@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import SwiftUI
+import CastKit
 import JellyfinAPI
 import MediaEngine
 
@@ -753,6 +754,22 @@ private struct TrackRowLabel: View {
                 Image(systemName: "checkmark").foregroundStyle(isFocused ? Color.black : DT.Color.accent)
                     .accessibilityHidden(true)
             }
+        }
+    }
+}
+
+/// Play or Resume in a menu. Connected to a Cast device, Play starts the title on the TV, so it
+/// says so.
+struct PlayMenuLabel: View {
+    let resume: Bool
+    private var cast: CastManager { .shared }
+
+    var body: some View {
+        if cast.isConnected {
+            let device = cast.deviceName ?? String(localized: "TV")
+            Label(resume ? String(localized: "Resume on \(device)") : String(localized: "Play on \(device)"), systemImage: "tv")
+        } else {
+            Label(resume ? "Resume" : "Play", systemImage: "play.fill")
         }
     }
 }
