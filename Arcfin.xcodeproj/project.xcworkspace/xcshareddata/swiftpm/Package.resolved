@@ -6,8 +6,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/superuser404notfound/AetherEngine",
       "state" : {
-        "revision" : "cda1e9757a96a8648e55f44fbff7995ab6644d23",
-        "version" : "7.77.0"
+        "revision" : "be269bb8ce92bd983bb9210636accbbc88060b70",
+        "version" : "7.78.0"
       }
     },
     {
@@ -60,8 +60,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/harflabs/SwiftVLC.git",
       "state" : {
-        "revision" : "192393a45cdcd7ebb6befac26586360b8b1676b3",
-        "version" : "1.0.0"
+        "revision" : "8eb05c615ae35497d72c2285d963ebb8f8e7f3c3",
+        "version" : "1.1.0"
       }
     },
     {

@@ -40,14 +40,14 @@ let package = Package(
         // own LGPLv2.1 terms below).
         .package(
             url: "https://github.com/superuser404notfound/AetherEngine",
-            from: "7.77.0"
+            from: "7.78.0"
         ),
         // Fallback player engine — libVLC (LGPLv2.1) via a Swift 6/@Observable wrapper, used
         // when AetherEngine itself fails to open a source. Still directly selectable in
         // Settings too.
         .package(
             url: "https://github.com/harflabs/SwiftVLC.git",
-            from: "1.0.0"
+            from: "1.1.0"
         ),
         // Chromecast sender SDK — Google doesn't publish an SPM package itself, this is the
         // most actively maintained community SPM wrapper around Google's own XCFramework

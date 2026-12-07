@@ -359,7 +359,7 @@ final class PlayerModel {
         if jumped || !hasPublishedNowPlaying { updateNowPlayingInfo() }
     }
 
-    func statusChanged(to newStatus: PlaybackStatus) {
+    func statusChanged(to newStatus: MediaEngine.PlaybackStatus) {
         // The receiver is the one playing — any local resume (a load finishing, a seek
         // completing, an interruption ending) would play the same audio twice.
         if newStatus == .playing, isCasting {
@@ -496,7 +496,7 @@ final class PlayerModel {
         // isFillScreen param above — no imperative call needed for that branch.
     }
 
-    private func handleStatusChange(_ newStatus: PlaybackStatus) {
+    private func handleStatusChange(_ newStatus: MediaEngine.PlaybackStatus) {
         if newStatus == .playing { scheduleAutoHide() }
         if newStatus == .paused { holdCountdownsForPause() } else if newStatus == .playing { resumeHeldCountdowns() }
         if newStatus == .ended { Task { await finishPlayback() } }
@@ -1460,14 +1460,14 @@ final class PlayerModel {
     /// The last position seen while playing or paused on a loaded stream.
     @ObservationIgnored private var lastGoodPositionTicks: Int64?
 
-    nonisolated static func positionIsReportable(status: PlaybackStatus, trusted: Bool) -> Bool {
+    nonisolated static func positionIsReportable(status: MediaEngine.PlaybackStatus, trusted: Bool) -> Bool {
         trusted && (status == .playing || status == .paused)
     }
 
     /// The engine's position once it can be trusted; before that the last good one, or the
     /// saved resume point when playback never started (even after Start Over, so closing
     /// before the picture appears keeps it).
-    nonisolated static func reportablePosition(engineTicks: Int64, status: PlaybackStatus, trusted: Bool,
+    nonisolated static func reportablePosition(engineTicks: Int64, status: MediaEngine.PlaybackStatus, trusted: Bool,
                                                lastGood: Int64?, savedPosition: Int64) -> Int64 {
         positionIsReportable(status: status, trusted: trusted) ? engineTicks : lastGood ?? savedPosition
     }
