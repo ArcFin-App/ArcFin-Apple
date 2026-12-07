@@ -634,17 +634,32 @@ extension PlayerView {
                         }
                         .frame(maxHeight: .infinity)
                         .contentShape(Rectangle())
+                        // The frame at the finger, from the same scrubbing previews as on the phone.
+                        .overlay(alignment: .bottomLeading) {
+                            if isCastScrubbing, model.trickplayLoader != nil {
+                                let size = PlayerScrubber.trickplaySize
+                                TrickplayPreview(image: model.scrubThumbnail, size: size)
+                                    .offset(x: min(max(proxy.size.width * fraction - size.width / 2, 0), max(proxy.size.width - size.width, 0)),
+                                            y: -24)
+                                    .allowsHitTesting(false)
+                            }
+                        }
                         .gesture(
                             DragGesture(minimumDistance: 0)
                                 .onChanged { value in
                                     let f = min(max(value.location.x / max(proxy.size.width, 1), 0), 1)
                                     isCastScrubbing = true
                                     castScrubTicks = Double(model.player.durationTicks) * f
+                                    model.isScrubbing = true
+                                    model.scrubTicks = castScrubTicks
+                                    model.updateScrubThumbnail()
                                 }
                                 .onEnded { _ in
                                     HapticManager.impact(.light)
                                     cast.seek(toSeconds: castScrubTicks / 10_000_000)
                                     isCastScrubbing = false
+                                    model.isScrubbing = false
+                                    model.scrubThumbnail = nil
                                 }
                         )
                     }
@@ -726,6 +741,19 @@ extension PlayerView {
                     .accessibilityHidden(true)
             }
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+
+            // The intro or credits playing on the TV, skipped from here.
+            if let skipLabel = model.skipButtonLabel {
+                Button { model.skipToSegmentEnd() } label: {
+                    Label { Text(verbatim: skipLabel) } icon: { Image(systemName: "forward.end.fill") }
+                        .font(.system(.subheadline, weight: .semibold))
+                        .foregroundStyle(DT.Color.onAccent)
+                        .padding(.horizontal, 18).padding(.vertical, 10)
+                        .background(DT.Color.accent, in: Capsule())
+                }
+                .buttonStyle(.plain)
+                .transition(.opacity)
+            }
 
             HStack(spacing: 12) {
                 if let audio = model.castTrackInfo?.audioStreams, audio.count > 1 {

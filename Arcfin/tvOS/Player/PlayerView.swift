@@ -164,8 +164,9 @@ struct PlayerView: View {
         // entry point.
         .onMoveCommand { direction in
             // With the controls up, left and right only move between them; running off the
-            // end of a row shouldn't seek.
-            guard model.tvControlsHidden else { return }
+            // end of a row shouldn't seek. Nor off the end of More Like This, Up Next or
+            // another panel over the video, which hide the controls but hold focus.
+            guard model.tvControlsHidden, !tvOverlayHasFocusTarget else { return }
             switch direction {
             case .left where model.isLive: model.playPrevious()
             case .right where model.isLive: model.playNextEpisode()

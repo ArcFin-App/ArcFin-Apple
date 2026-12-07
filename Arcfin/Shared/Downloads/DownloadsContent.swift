@@ -232,7 +232,7 @@ struct DownloadsContent<Manage: View>: View {
                         .buttonStyle(.plain)
                         .contextMenu {
                             Button { play(item) } label: {
-                                Label(item.playbackPositionTicks > 0 ? "Resume" : "Play", systemImage: "play.fill")
+                                PlayMenuLabel(resume: item.playbackPositionTicks > 0)
                             }
                             Button { open(item) } label: { Label("Details", systemImage: "info.circle") }
                         }
@@ -309,7 +309,7 @@ struct DownloadsContent<Manage: View>: View {
                     .contextMenu {
                         if !model.isSelecting {
                             Button { play(item) } label: {
-                                Label(item.playbackPositionTicks > 0 && !item.played ? "Resume" : "Play", systemImage: "play.fill")
+                                PlayMenuLabel(resume: item.playbackPositionTicks > 0 && !item.played)
                             }
                             Button { open(item) } label: { Label("Details", systemImage: "info.circle") }
                             SmartDownloadsIgnoreButton(id: item.itemId, name: item.name)

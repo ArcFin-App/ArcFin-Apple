@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import SwiftUI
+import CastKit
 
 enum SubtitleTextSize: String, CaseIterable, Identifiable {
     case small, medium, large, extraLarge
@@ -102,5 +103,29 @@ struct SubtitleText: View {
             .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity)
             .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+extension CastManager.SubtitleStyle {
+    /// The player's subtitle settings, for the TV while casting.
+    static func from(size: SubtitleTextSize, color: SubtitleTextColorOption, background: SubtitleBackgroundStyle) -> Self {
+        let foreground = switch color {
+        case .white: "#FFFFFFFF"
+        case .yellow: "#FFEB3BFF"
+        case .cyan: "#4DD9FAFF"
+        case .green: "#70ED70FF"
+        }
+        return Self(fontScale: Double(size.pointSize / SubtitleTextSize.medium.pointSize),
+                    foreground: foreground,
+                    background: background == .box ? "#000000BF" : "#00000000",
+                    edge: background == .outline ? .outline : .none)
+    }
+
+    /// What Settings › Playback › Subtitle Style is set to now.
+    static var current: Self {
+        let defaults = UserDefaults.standard
+        return from(size: defaults.string(forKey: "subtitleTextSize").flatMap(SubtitleTextSize.init) ?? .medium,
+                    color: defaults.string(forKey: "subtitleTextColor").flatMap(SubtitleTextColorOption.init) ?? .white,
+                    background: defaults.string(forKey: "subtitleBackgroundStyle").flatMap(SubtitleBackgroundStyle.init) ?? .outline)
     }
 }

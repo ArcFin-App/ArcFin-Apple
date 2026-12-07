@@ -524,7 +524,7 @@ struct HomeView: View {
         if item.type == .movie || item.type == .episode {
             let ticks = (item.userData?.played == true) ? 0 : (item.userData?.playbackPositionTicks ?? 0)
             Button { model.playbackRequest = PlaybackRequest(item: item, startTicks: ticks) } label: {
-                Label(ticks > 0 ? "Resume" : "Play", systemImage: "play.fill")
+                PlayMenuLabel(resume: ticks > 0)
             }
         }
         HomeQuickLookMenu(item: item, playTrailer: { trailerLaunchItem = item })

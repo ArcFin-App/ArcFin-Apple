@@ -186,7 +186,8 @@ struct PlayerView: View {
                 .opacity(model.isControlsVisible && !model.isCasting && airPlayRoute == nil ? 1 : 0)
                 .allowsHitTesting(model.isControlsVisible && !model.isCasting && airPlayRoute == nil)
 
-            SkipSegmentButton(model: model, controlsShown: model.isControlsVisible && !model.isCasting && airPlayRoute == nil)
+            // Casting, the controller has its own Skip button.
+            SkipSegmentButton(model: model, controlsShown: model.isCasting || (model.isControlsVisible && airPlayRoute == nil))
             SpeedBoostBadge(model: model)
 
             if model.showUpNext, let nextEpisode = model.nextEpisode {
@@ -318,6 +319,12 @@ struct PlayerView: View {
         .onChange(of: sharePlay.notice) { _, notice in
             guard let notice else { return }
             model.showSharePlayNotice(notice)
+        }
+        .onChange(of: CastManager.shared.lastKnownPositionSeconds) { _, seconds in
+            if let seconds { model.castPositionChanged(seconds: seconds) }
+        }
+        .onChange(of: CastManager.shared.nowPlayingItemID) { _, itemID in
+            if let itemID { model.castMovedOn(to: itemID) }
         }
         .onChange(of: CastManager.shared.playbackFinishedCount) { _, _ in
             model.castPlaybackFinished()

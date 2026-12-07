@@ -94,7 +94,7 @@ public enum JellyfinPlayMethod: String, Sendable {
     case transcode = "Transcoding"
 
     /// The value playback reports send as PlayMethod.
-    var reportValue: String {
+    public var reportValue: String {
         switch self {
         case .directPlay: "DirectPlay"
         case .directStream: "DirectStream"
@@ -690,6 +690,12 @@ extension JellyfinMediaClient {
     /// in CodecProfileSettingsView (Settings > Playback > Codec Compatibility) rather than
     /// hardcoded — a struct, not a View, so read straight from UserDefaults like the rest
     /// of the playback code's own settings reads (skipIntro/autoPlayNext etc.) already do.
+    /// What a Chromecast plays, for Arcfin's Cast receiver to ask the server for the next
+    /// episode with, as the phone asks for the first.
+    public static func castDeviceProfile(baseURL: URL) -> [String: Any] {
+        deviceProfile(forCast: true, baseURL: baseURL)
+    }
+
     /// Every subtitle format burned into the picture, for a screen that shows only the stream.
     static let burnedInSubtitleProfiles: [[String: String]] =
         ["vtt", "srt", "subrip", "ass", "ssa", "mov_text", "ttml", "pgssub", "dvdsub", "dvbsub"]

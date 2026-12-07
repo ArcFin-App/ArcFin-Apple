@@ -267,7 +267,7 @@ extension PlayerView {
     }
 
     /// Something besides the transport controls that the remote should land on.
-    private var tvOverlayHasFocusTarget: Bool {
+    var tvOverlayHasFocusTarget: Bool {
         model.showStillWatchingPrompt || (model.showUpNext && model.nextEpisode != nil)
             || (model.showMoreLikeThis && !model.moreLikeThis.isEmpty) || showCastPanel
     }

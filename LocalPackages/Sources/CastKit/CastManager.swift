@@ -36,6 +36,27 @@ public final class CastManager: NSObject {
     /// The Jellyfin item on the receiver, so the mini controller can reopen its player. Sent
     /// along as the media's customData, so a session resumed after a relaunch still has it.
     public private(set) var nowPlayingItemID: String?
+    /// The line under the title (a show and episode, an artist), the length and the artwork of
+    /// what's on the receiver, for the Lock Screen's Live Activity.
+    public private(set) var nowPlayingSubtitle: String?
+    public private(set) var nowPlayingDurationSeconds: TimeInterval?
+    public private(set) var nowPlayingImageURL: URL?
+    /// Arcfin's receiver says it's reporting playback to the server itself, so the phone
+    /// stops, and the server never gets both. Off until the receiver confirms, so an older
+    /// receiver or one that can't reach the server leaves the phone reporting.
+    public private(set) var receiverReports = false
+    /// Arcfin's receiver plays the next episode itself when one ends, so the phone doesn't
+    /// load it as well.
+    public private(set) var receiverPlaysNext = false
+    /// When this app last loaded the receiver: a status for the item before can still arrive
+    /// for a moment after, and mustn't read as the receiver having moved on.
+    @ObservationIgnored private var lastLoadAt = Date.distantPast
+    #if canImport(GoogleCast)
+    // Only touched from GCK's callbacks, which arrive on the main thread.
+    @ObservationIgnored nonisolated(unsafe) private var channel: GCKGenericChannel?
+    #endif
+    /// The messages between the app and Arcfin's receiver.
+    public nonisolated static let messageNamespace = "urn:x-cast:com.psmattas.arcfin"
     /// Bumps each time the receiver reports the loaded item played to its end — observers
     /// use the change as an event (e.g. to cast the next episode); the value itself is
     /// meaningless.
@@ -65,6 +86,8 @@ public final class CastManager: NSObject {
             infoValue: Bundle.main.object(forInfoDictionaryKey: Self.receiverInfoKey)) ?? kGCKDefaultMediaReceiverApplicationID
         let criteria = GCKDiscoveryCriteria(applicationID: receiver)
         let options = GCKCastOptions(discoveryCriteria: criteria)
+        // The phone's volume buttons turn the TV up and down while casting, as in other apps.
+        options.physicalVolumeButtonsWillControlDeviceVolume = true
         GCKCastContext.setSharedInstanceWith(options)
         GCKCastContext.sharedInstance().sessionManager.add(self)
         isCastAvailable = true
@@ -89,6 +112,14 @@ public final class CastManager: NSObject {
         return id
     }
 
+    /// What Arcfin's receiver says it's doing, from its status message, or nil for any other.
+    public nonisolated static func receiverStatus(from message: String) -> (reports: Bool, playsNext: Bool)? {
+        guard let data = message.data(using: .utf8),
+              let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              object["type"] as? String == "status" else { return nil }
+        return (object["reports"] as? Bool ?? false, object["playsNext"] as? Bool ?? false)
+    }
+
     // MARK: - Media control
 
     public struct SubtitleTrack: Sendable {
@@ -105,16 +136,62 @@ public final class CastManager: NSObject {
         }
     }
 
+    /// How subtitles look on the TV, from the player's own subtitle settings. Colours are CSS
+    /// hex with alpha (#RRGGBBAA), which is what the receiver takes.
+    public struct SubtitleStyle: Sendable, Equatable {
+        public enum Edge: Sendable, Equatable { case none, outline }
+        public let fontScale: Double
+        public let foreground: String
+        public let background: String
+        public let edge: Edge
+
+        public init(fontScale: Double, foreground: String, background: String, edge: Edge) {
+            self.fontScale = fontScale
+            self.foreground = foreground
+            self.background = background
+            self.edge = edge
+        }
+
+        #if canImport(GoogleCast)
+        var trackStyle: GCKMediaTextTrackStyle {
+            let style = GCKMediaTextTrackStyle.createDefault()
+            style.fontScale = fontScale
+            style.foregroundColor = GCKColor(cssString: foreground)
+            style.backgroundColor = GCKColor(cssString: background)
+            style.edgeType = edge == .outline ? .outline : .none
+            style.edgeColor = GCKColor(cssString: "#000000FF")
+            style.windowType = .none
+            style.fontGenericFamily = .sansSerif
+            return style
+        }
+        #endif
+    }
+
+    /// Restyles the subtitles on the TV without reloading what's playing.
+    public func setSubtitleStyle(_ style: SubtitleStyle) {
+        #if canImport(GoogleCast)
+        GCKCastContext.sharedInstance().sessionManager.currentSession?.remoteMediaClient?.setTextTrackStyle(style.trackStyle)
+        #endif
+    }
+
     public func loadMedia(
         itemID: String, streamURL: URL, title: String, subtitle: String?, posterImageURL: URL?,
         contentType: String, startPositionSeconds: TimeInterval,
         subtitleTracks: [SubtitleTrack] = [], activeSubtitleTrackID: Int? = nil,
+        subtitleStyle: SubtitleStyle? = nil,
+        receiverDetails: String? = nil,
         isTransportStreamHLS: Bool = false, isLive: Bool = false
     ) {
         #if canImport(GoogleCast)
         guard let client = GCKCastContext.sharedInstance().sessionManager.currentSession?.remoteMediaClient else { return }
+        lastLoadAt = Date()
+        receiverReports = false
+        receiverPlaysNext = false
         nowPlayingTitle = title
         nowPlayingItemID = itemID
+        nowPlayingSubtitle = subtitle
+        nowPlayingImageURL = posterImageURL
+        nowPlayingDurationSeconds = nil
 
         let metadata = GCKMediaMetadata(metadataType: .movie)
         metadata.setString(title, forKey: kGCKMetadataKeyTitle)
@@ -132,6 +209,7 @@ public final class CastManager: NSObject {
             infoBuilder.hlsSegmentFormat = .TS_AAC
             infoBuilder.hlsVideoSegmentFormat = .MPEG2_TS
         }
+        if let subtitleStyle { infoBuilder.textTrackStyle = subtitleStyle.trackStyle }
         infoBuilder.mediaTracks = subtitleTracks.compactMap {
             GCKMediaTrack(
                 identifier: $0.id, contentIdentifier: $0.url.absoluteString, contentType: "text/vtt",
@@ -145,6 +223,12 @@ public final class CastManager: NSObject {
         if !isLive { requestBuilder.startTime = startPositionSeconds }
         requestBuilder.autoplay = true
         if let activeSubtitleTrackID { requestBuilder.activeTrackIDs = [NSNumber(value: activeSubtitleTrackID)] }
+        // What Arcfin's receiver needs to report to the server and play on by itself. Google's
+        // default receiver ignores it.
+        if let receiverDetails {
+            requestBuilder.credentials = receiverDetails
+            requestBuilder.credentialsType = "arcfin"
+        }
         client.loadMedia(with: requestBuilder.build())
         #endif
     }
@@ -154,8 +238,14 @@ public final class CastManager: NSObject {
                          artworkURL: URL?, contentType: String, startPositionSeconds: TimeInterval) {
         #if canImport(GoogleCast)
         guard let client = GCKCastContext.sharedInstance().sessionManager.currentSession?.remoteMediaClient else { return }
+        lastLoadAt = Date()
+        receiverReports = false
+        receiverPlaysNext = false
         nowPlayingTitle = title
         nowPlayingItemID = itemID
+        nowPlayingSubtitle = artist
+        nowPlayingImageURL = artworkURL
+        nowPlayingDurationSeconds = nil
         let metadata = GCKMediaMetadata(metadataType: .musicTrack)
         metadata.setString(title, forKey: kGCKMetadataKeyTitle)
         if let artist { metadata.setString(artist, forKey: kGCKMetadataKeyArtist) }
@@ -251,6 +341,7 @@ extension CastManager: GCKSessionManagerListener {
     public nonisolated func sessionManager(_ sessionManager: GCKSessionManager, didStart session: GCKSession) {
         let name = session.device.friendlyName
         (session as? GCKCastSession)?.remoteMediaClient?.add(self)
+        openChannel(on: session as? GCKCastSession)
         MainActor.assumeIsolated {
             isConnecting = false
             isConnected = true
@@ -265,6 +356,7 @@ extension CastManager: GCKSessionManagerListener {
         client?.add(self)
         // After a relaunch nothing here knows what the receiver is playing until it says so.
         client?.requestStatus()
+        openChannel(on: session as? GCKCastSession)
         MainActor.assumeIsolated {
             isConnecting = false
             isConnected = true
@@ -282,6 +374,12 @@ extension CastManager: GCKSessionManagerListener {
             deviceName = nil
             nowPlayingTitle = nil
             nowPlayingItemID = nil
+            nowPlayingSubtitle = nil
+            nowPlayingDurationSeconds = nil
+            nowPlayingImageURL = nil
+            receiverReports = false
+            receiverPlaysNext = false
+            channel = nil
         }
     }
 
@@ -289,6 +387,26 @@ extension CastManager: GCKSessionManagerListener {
         MainActor.assumeIsolated {
             isConnecting = false
             isConnected = false
+        }
+    }
+}
+
+extension CastManager: GCKGenericChannelDelegate {
+    fileprivate nonisolated func openChannel(on session: GCKCastSession?) {
+        guard let session else { return }
+        let channel = GCKGenericChannel(namespace: Self.messageNamespace)
+        channel.delegate = self
+        session.add(channel)
+        self.channel = channel
+    }
+
+    /// {"type":"status","reports":true,"playsNext":true} from Arcfin's receiver.
+    public nonisolated func cast(_ channel: GCKGenericChannel, didReceiveTextMessage message: String,
+                                        withNamespace protocolNamespace: String) {
+        guard let status = Self.receiverStatus(from: message) else { return }
+        MainActor.assumeIsolated {
+            receiverReports = status.reports
+            receiverPlaysNext = status.playsNext
         }
     }
 }
@@ -302,7 +420,23 @@ extension CastManager: GCKRemoteMediaClientListener {
         let info = mediaStatus?.mediaInformation
         let title = info?.metadata?.string(forKey: kGCKMetadataKeyTitle)
         let itemID = (info?.customData as? [String: Any])?[Self.itemIDKey] as? String
+        let duration = info?.streamDuration
+        let subtitle = info?.metadata?.string(forKey: kGCKMetadataKeySubtitle) ?? info?.metadata?.string(forKey: kGCKMetadataKeyArtist)
+        let imageURL = (info?.metadata?.images().first as? GCKImage)?.url
         MainActor.assumeIsolated {
+            // Arcfin's receiver moved on to the next episode by itself: follow it, unless this
+            // is still the item before a load from here, reported a moment late.
+            if let itemID, itemID != nowPlayingItemID, Date().timeIntervalSince(lastLoadAt) > 3 {
+                nowPlayingItemID = itemID
+                nowPlayingTitle = title
+                nowPlayingSubtitle = subtitle
+                nowPlayingImageURL = imageURL
+                nowPlayingDurationSeconds = nil
+            }
+            if nowPlayingSubtitle == nil, let subtitle { nowPlayingSubtitle = subtitle }
+            if nowPlayingImageURL == nil, let imageURL { nowPlayingImageURL = imageURL }
+            // Infinity for a live stream, which has no end to show.
+            if let duration, duration.isFinite, duration > 0 { nowPlayingDurationSeconds = duration }
             // Fills in what a resumed session doesn't know; a load from here already set both.
             if nowPlayingTitle == nil, let title { nowPlayingTitle = title }
             if nowPlayingItemID == nil, let itemID { nowPlayingItemID = itemID }

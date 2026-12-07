@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import SwiftUI
+import CastKit
 
 /// Subtitle appearance for the player, streaming or playing a file from this device — read back
 /// via the same @AppStorage keys in PlayerComponents.swift.
@@ -44,6 +45,10 @@ struct SubtitleStyleSettingsView: View {
         .arcfinListStyle()
         .screenBackground()
         .arcfinNavTitleLarge("Subtitle Style")
+        // Casting, the TV's subtitles change along with the setting.
+        .onChange(of: CastManager.SubtitleStyle.from(size: size, color: color, background: background)) { _, style in
+            if CastManager.shared.isConnected { CastManager.shared.setSubtitleStyle(style) }
+        }
     }
 }
 

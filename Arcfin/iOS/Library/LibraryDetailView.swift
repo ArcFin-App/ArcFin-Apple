@@ -276,7 +276,7 @@ struct LibraryDetailView: View {
         if item.type == .movie || item.type == .episode {
             let ticks = (item.userData?.played == true) ? 0 : (item.userData?.playbackPositionTicks ?? 0)
             Button { quickPlayRequest = PlaybackRequest(item: item, startTicks: ticks) } label: {
-                Label(ticks > 0 ? "Resume" : "Play", systemImage: "play.fill")
+                PlayMenuLabel(resume: ticks > 0)
             }
         }
         Button { trailerLaunchItem = item } label: {
