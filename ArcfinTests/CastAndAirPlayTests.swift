@@ -65,4 +65,29 @@ struct CastAndAirPlayTests {
         let services = info.object(forInfoDictionaryKey: "NSBonjourServices") as? [String] ?? []
         #expect(services.contains("_\(id)._googlecast._tcp"))
     }
+
+    @Test("Every subtitle setting reaches the TV: size as a scale, colour opaque, and the background or outline", arguments:
+          SubtitleTextSize.allCases, SubtitleBackgroundStyle.allCases)
+    func castSubtitleStyle(size: SubtitleTextSize, background: SubtitleBackgroundStyle) {
+        for color in SubtitleTextColorOption.allCases {
+            let style = CastManager.SubtitleStyle.from(size: size, color: color, background: background)
+            #expect(style.fontScale > 0)
+            #expect(style.foreground.count == 9 && style.foreground.hasSuffix("FF"), "\(color)")
+            #expect(style.edge == (background == .outline ? .outline : .none))
+            #expect(style.background.hasSuffix("00") == (background != .box))
+        }
+    }
+
+    @Test("Medium is the TV's own size, and the sizes grow in order")
+    func castSubtitleScale() {
+        let scales = SubtitleTextSize.allCases.map { CastManager.SubtitleStyle.from(size: $0, color: .white, background: .outline).fontScale }
+        #expect(CastManager.SubtitleStyle.from(size: .medium, color: .white, background: .outline).fontScale == 1)
+        #expect(scales == scales.sorted())
+    }
+
+    @Test("Each subtitle colour is its own on the TV")
+    func castSubtitleColors() {
+        let colors = SubtitleTextColorOption.allCases.map { CastManager.SubtitleStyle.from(size: .medium, color: $0, background: .none).foreground }
+        #expect(Set(colors).count == colors.count)
+    }
 }
