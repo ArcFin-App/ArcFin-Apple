@@ -2,6 +2,7 @@
 
 import Foundation
 import CastKit
+import JellyfinAPI
 import Persistence
 import Testing
 @testable import Arcfin
@@ -89,5 +90,72 @@ struct CastAndAirPlayTests {
     func castSubtitleColors() {
         let colors = SubtitleTextColorOption.allCases.map { CastManager.SubtitleStyle.from(size: .medium, color: $0, background: .none).foreground }
         #expect(Set(colors).count == colors.count)
+    }
+
+    private func receiverDetails(server: String = "https://jf.example.com/", subtitle: Int? = 4) throws -> [String: Any] {
+        let info = JellyfinPlaybackInfo(
+            mediaSourceId: "source", playURL: try #require(URL(string: "https://jf.example.com/v")), playMethod: .transcode,
+            container: "mkv", runTimeTicks: nil, audioStreams: [],
+            subtitleStreams: [JellyfinMediaStream(index: 4, type: "Subtitle", language: "fre")],
+            defaultAudioStreamIndex: nil, defaultSubtitleStreamIndex: nil, trickplay: nil, videoStream: nil, bitrate: nil,
+            versions: [], playSessionId: "session")
+        let item = MediaItem(id: "ep", name: "Pilot", type: .episode, seriesId: "show")
+        let serverURL = try #require(URL(string: server))
+        let json = try #require(PlayerModel.receiverDetailsJSON(
+            server: serverURL, token: "token", userID: "user", deviceProfile: ["MaxStreamingBitrate": 1],
+            maxBitrate: nil, item: item, info: info, audioIndex: 2, subtitleIndex: subtitle,
+            reports: true, playsNext: true, skip: .init(commercials: false, recap: false, intro: true, credits: false)))
+        return try #require(JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any])
+    }
+
+    @Test("The receiver gets version 1 details: the server without a trailing slash, the stream and what to skip")
+    func receiverDetailsShape() throws {
+        let details = try receiverDetails()
+        #expect(details["v"] as? Int == 1)
+        #expect(details["server"] as? String == "https://jf.example.com")
+        #expect(details["token"] as? String == "token")
+        #expect(details["playsNext"] as? Bool == true)
+        let item = try #require(details["item"] as? [String: Any])
+        #expect(item["id"] as? String == "ep")
+        #expect(item["seriesId"] as? String == "show")
+        #expect(item["mediaSourceId"] as? String == "source")
+        #expect(item["playSessionId"] as? String == "session")
+        #expect(item["playMethod"] as? String == "Transcode")
+        #expect(item["subtitleLanguage"] as? String == "fre")
+        #expect((details["skip"] as? [String: Bool])?["intro"] == true)
+        #expect(details["maxBitrate"] == nil)
+    }
+
+    @Test("The receiver gets every piece of text it shows, from this app's catalog")
+    func receiverText() throws {
+        let details = try receiverDetails()
+        let text = try #require(details["text"] as? [String: String])
+        for key in ["skipIntro", "skipCredits", "skipRecap", "skipPreview", "skipAd", "upNext", "paused", "skipOnPhone"] {
+            #expect(!(text[key] ?? "").isEmpty, "\(key)")
+        }
+    }
+
+    @Test("With no subtitle on, the receiver gets no subtitle language")
+    func receiverNoSubtitle() throws {
+        let details = try receiverDetails(subtitle: nil)
+        let item = try #require(details["item"] as? [String: Any])
+        #expect(item["subtitleLanguage"] == nil)
+        #expect(item["subtitleStreamIndex"] == nil)
+    }
+
+    @Test("Only the receiver's status message is read", arguments: [
+        (#"{"type":"status","reports":true,"playsNext":true}"#, true, true),
+        (#"{"type":"status","reports":false}"#, false, false),
+        (#"{"type":"status"}"#, false, false),
+    ])
+    func receiverStatus(message: String, reports: Bool, playsNext: Bool) throws {
+        let status = try #require(CastManager.receiverStatus(from: message))
+        #expect(status.reports == reports)
+        #expect(status.playsNext == playsNext)
+    }
+
+    @Test("Anything else on the channel is ignored", arguments: ["", "nope", #"{"type":"other","reports":true}"#, "[1,2]"])
+    func receiverOtherMessages(message: String) {
+        #expect(CastManager.receiverStatus(from: message) == nil)
     }
 }
