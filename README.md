@@ -1,6 +1,8 @@
 # Arcfin
 
-[<img src="https://git.psmattas.com/ArcFin/ArcFin/media/branch/main/assets/badges/app-store-badge-black.svg" alt="Download on the App Store" height="48">](https://apps.apple.com/us/app/arcfin/id6813273961)
+<p align="center">
+  <a href="https://apps.apple.com/us/app/arcfin/id6813273961"><img src="https://git.psmattas.com/ArcFin/ArcFin/media/branch/main/assets/badges/app-store-badge-black.svg" alt="Download on the App Store" height="48"></a>
+</p>
 
 [![Build](https://git.psmattas.com/ArcFin/ArcFin/actions/workflows/build.yml/badge.svg?branch=main)](https://git.psmattas.com/ArcFin/ArcFin/actions?workflow=build.yml)
 [![Version](https://arcfin.psmattas.com/badges/version.svg?v=1)](https://git.psmattas.com/ArcFin/ArcFin/releases)
