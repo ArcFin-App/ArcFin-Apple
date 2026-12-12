@@ -241,6 +241,16 @@ extension JellyfinMediaClient {
         return (albums, page.totalRecordCount ?? startIndex + albums.count)
     }
 
+    /// These albums, in the order given; any the server no longer has are left out.
+    public func getMusicAlbums(credential: ServerCredential, authHeader: String, ids: [String]) async throws -> [MusicAlbum] {
+        guard !ids.isEmpty else { return [] }
+        var query = baseQuery(credential: credential, startIndex: 0, limit: ids.count)
+        query += [.init(name: "Ids", value: ids.joined(separator: ",")), .init(name: "Fields", value: Self.musicFields)]
+        let page: MusicPage = try await getMusic("Items", query: query, credential: credential, authHeader: authHeader)
+        let albums = Dictionary(page.items.map { ($0.asAlbum.id, $0.asAlbum) }, uniquingKeysWith: { first, _ in first })
+        return ids.compactMap { albums[$0] }
+    }
+
     /// Songs in a music library, a page at a time.
     public func getMusicTracks(credential: ServerCredential, authHeader: String, libraryId: String?,
                                sort: MusicSort = .name, ascending: Bool = true, filter: MusicFilter = .init(),

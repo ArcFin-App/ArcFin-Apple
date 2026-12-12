@@ -9644,6 +9644,70 @@
         }
       }
     },
+    "Library Rows" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeilen der Mediathek"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filas de la biblioteca"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rangées de la bibliothèque"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Righe della libreria"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライブラリの行"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보관함 행"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rijen in de bibliotheek"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Linhas da Biblioteca"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Строки медиатеки"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "媒体库行"
+          }
+        }
+      }
+    },
     "Play on %@" : {
       "localizations" : {
         "de" : {
@@ -10024,6 +10088,70 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "电视"
+          }
+        }
+      }
+    },
+    "The rows a music library shows below its links. Recently Played and Most Played show each album once." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Zeilen, die eine Musikmediathek unter ihren Links zeigt. „Zuletzt gespielt“ und „Am häufigsten gespielt“ zeigen jedes Album nur einmal."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las filas que muestra una biblioteca de música debajo de sus enlaces. «Reproducido recientemente» y «Más reproducidas» muestran cada álbum una sola vez."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les rangées qu’une bibliothèque musicale affiche sous ses liens. « Écouté récemment » et « Les plus écoutés » affichent chaque album une seule fois."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le righe che una libreria musicale mostra sotto i suoi collegamenti. «Riprodotti di recente» e «Più ascoltati» mostrano ogni album una sola volta."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "音楽ライブラリのリンクの下に表示する行です。「最近再生した項目」と「よく再生した順」では、各アルバムを1回だけ表示します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "음악 보관함의 링크 아래에 표시되는 행입니다. ‘최근 재생한 항목’과 ‘가장 많이 재생한 항목’에는 각 앨범이 한 번만 표시됩니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De rijen die een muziekbibliotheek onder de links toont. ‘Recent afgespeeld’ en ‘Meest afgespeeld’ tonen elk album één keer."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As linhas que uma biblioteca de música mostra abaixo dos links. “Reproduzidas Recentemente” e “Mais Tocadas” mostram cada álbum uma só vez."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Строки, которые музыкальная медиатека показывает под ссылками. В «Недавно прослушанных» и «Часто прослушиваемых» каждый альбом показан один раз."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "音乐媒体库在链接下方显示的行。“最近播放”和“最常播放”中每张专辑只显示一次。"
           }
         }
       }

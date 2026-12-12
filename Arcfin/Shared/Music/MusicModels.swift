@@ -432,3 +432,31 @@ extension Array {
         return filter { name($0).localizedStandardContains(term) }
     }
 }
+
+/// Recently Played and Most Played as albums: each album once, from the songs played in it.
+enum MusicPlayedAlbums {
+    static func list(libraryID: String, mostPlayed: Bool) -> MusicPagedList<MusicAlbum> {
+        MusicPagedList { _ in
+            let page = try await MusicAPI.call {
+                try await $0.getMusicTracks(credential: $1, authHeader: $2, libraryId: libraryID,
+                                            sort: mostPlayed ? .playCount : .datePlayed, ascending: false,
+                                            filter: .init(playedOnly: true), limit: 200)
+            }
+            let ids = albumIDs(page.tracks, byPlays: mostPlayed)
+            let albums = try await MusicAPI.call { try await $0.getMusicAlbums(credential: $1, authHeader: $2, ids: ids) }
+            return (albums, albums.count)
+        }
+    }
+
+    /// The albums in the order their songs were last played, or by their songs' plays added up.
+    static func albumIDs(_ songs: [MusicSong], byPlays: Bool, limit: Int = 20) -> [String] {
+        var order: [String] = [], plays: [String: Int] = [:]
+        for song in songs {
+            guard let id = song.albumId else { continue }
+            if plays[id] == nil { order.append(id) }
+            plays[id, default: 0] += song.playCount
+        }
+        if byPlays { order = order.enumerated().sorted { (plays[$0.element]!, -$0.offset) > (plays[$1.element]!, -$1.offset) }.map(\.element) }
+        return Array(order.prefix(limit))
+    }
+}

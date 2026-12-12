@@ -10,7 +10,7 @@ import JellyfinAPI
 import MediaEngine
 
 /// The bar above the tabs while music plays: the cover, the song, play or pause and next.
-/// Tapping it opens Now Playing.
+/// Tapping it opens Now Playing; swiping it down, or Stop in its menu, ends the music.
 struct MusicMiniPlayer: View {
     @Binding var isExpanded: Bool
     private var player: MusicQueuePlayer { AppServices.music.player }
@@ -59,17 +59,24 @@ struct MusicMiniPlayer: View {
             .padding(.leading, DT.Spacing.sm)
             .padding(.trailing, DT.Spacing.xs)
             .contentShape(Rectangle())
-            // Up opens Now Playing; left skips ahead and right goes back.
-            .simultaneousGesture(DragGesture(minimumDistance: 12).onEnded { drag in
+            // Up opens Now Playing, down stops, left skips ahead and right goes back. High
+            // priority, so a swipe that ends on the song doesn't also count as a tap on it.
+            .highPriorityGesture(DragGesture(minimumDistance: 12).onEnded { drag in
                 let (x, y) = (drag.translation.width, drag.translation.height)
-                if abs(x) > abs(y), abs(x) > 50 {
-                    x < 0 ? music.next() : music.previous()
+                if abs(x) > abs(y) {
+                    if abs(x) > 30 { x < 0 ? music.next() : music.previous() }
                 } else if y < -20 {
                     isExpanded = true
+                } else if y > 30 {
+                    music.stopAndForgetQueue()
                 }
             })
+            .contextMenu {
+                Button("Stop", systemImage: "stop.fill") { music.stopAndForgetQueue() }
+            }
             .accessibilityElement(children: .contain)
             .accessibilityAction(named: "Previous") { music.previous() }
+            .accessibilityAction(named: "Stop") { music.stopAndForgetQueue() }
         }
     }
 }

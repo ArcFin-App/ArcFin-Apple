@@ -150,6 +150,32 @@ struct MusicAppearanceSection: View {
     }
 }
 
+/// Settings › Music › Library Rows: which rows a music library's page shows below its links.
+struct MusicLibraryRowsSection: View {
+    @Environment(AuthManager.self) private var authManager
+    @AppStorage(MusicSettings.showsMadeForYouKey) private var showsMadeForYou = true
+    @AppStorage(MusicSettings.showsRecentlyPlayedKey) private var showsRecentlyPlayed = true
+    @AppStorage(MusicSettings.showsMostPlayedKey) private var showsMostPlayed = true
+
+    var body: some View {
+        Section {
+            Toggle(isOn: $showsMadeForYou) { TVRowLabelText(title: "Made for You") }
+                .tvListRow()
+                .syncLocked(MusicSettings.showsMadeForYouKey, authManager)
+            Toggle(isOn: $showsRecentlyPlayed) { TVRowLabelText(title: "Recently Played") }
+                .tvListRow()
+                .syncLocked(MusicSettings.showsRecentlyPlayedKey, authManager)
+            Toggle(isOn: $showsMostPlayed) { TVRowLabelText(title: "Most Played") }
+                .tvListRow()
+                .syncLocked(MusicSettings.showsMostPlayedKey, authManager)
+        } header: {
+            Text("Library Rows")
+        } footer: {
+            Text("The rows a music library shows below its links. Recently Played and Most Played show each album once.")
+        }
+    }
+}
+
 /// Settings › Music › Lyrics: looking up the lyrics the server doesn't have.
 struct MusicLyricsSection: View {
     @Environment(AuthManager.self) private var authManager
