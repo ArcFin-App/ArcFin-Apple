@@ -171,8 +171,8 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         async let most = songs(sort: .playCount, filter: .init(playedOnly: true))
         async let favorites = songs(sort: .name, filter: .init(favoritesOnly: true), ascending: true)
         var rows: [CPListTemplateItem] = []
-        if let row = songRow(String(localized: "Recently Played"), await played) { rows.append(row) }
-        if let row = songRow(String(localized: "Most Played"), await most) { rows.append(row) }
+        if MusicSettings.showsRecentlyPlayed, let row = songRow(String(localized: "Recently Played"), await played) { rows.append(row) }
+        if MusicSettings.showsMostPlayed, let row = songRow(String(localized: "Most Played"), await most) { rows.append(row) }
         if let row = songRow(String(localized: "Favorite Songs"), await favorites) { rows.append(row) }
         return rows.isEmpty ? [] : [CPListSection(items: rows)]
     }

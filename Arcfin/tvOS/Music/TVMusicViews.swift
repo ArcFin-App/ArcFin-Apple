@@ -364,14 +364,17 @@ private struct TVClaimFirstFocus<ID: Hashable>: ViewModifier {
 struct TVMusicLibraryView: View {
     let library: JellyfinLibrary
     @State private var recent: MusicPagedList<MusicAlbum>
-    @State private var recentlyPlayed: MusicPagedList<MusicSong>
-    @State private var mostPlayed: MusicPagedList<MusicSong>
+    @State private var recentlyPlayed: MusicPagedList<MusicAlbum>
+    @State private var mostPlayed: MusicPagedList<MusicAlbum>
+    @AppStorage(MusicSettings.showsMadeForYouKey) private var showsMadeForYou = true
+    @AppStorage(MusicSettings.showsRecentlyPlayedKey) private var showsRecentlyPlayed = true
+    @AppStorage(MusicSettings.showsMostPlayedKey) private var showsMostPlayed = true
 
     init(library: JellyfinLibrary) {
         self.library = library
         let id = library.id
-        _recentlyPlayed = State(initialValue: TVMusicSongShelf.list(libraryID: id, sort: .datePlayed))
-        _mostPlayed = State(initialValue: TVMusicSongShelf.list(libraryID: id, sort: .playCount))
+        _recentlyPlayed = State(initialValue: MusicPlayedAlbums.list(libraryID: id, mostPlayed: false))
+        _mostPlayed = State(initialValue: MusicPlayedAlbums.list(libraryID: id, mostPlayed: true))
         _recent = State(initialValue: MusicPagedList { _ in
             let page = try await MusicAPI.call {
                 try await $0.getMusicAlbums(credential: $1, authHeader: $2, libraryId: id, sort: .dateAdded,
@@ -399,9 +402,9 @@ struct TVMusicLibraryView: View {
                     link("Genres", systemImage: "guitars", route: .genres(libraryID: library.id))
                 }
                 .focusSection()
-                TVMusicSmartPlaylistShelf(libraryID: library.id)
-                TVMusicSongShelf(title: "Recently Played", list: recentlyPlayed)
-                TVMusicSongShelf(title: "Most Played", list: mostPlayed)
+                if showsMadeForYou { TVMusicSmartPlaylistShelf(libraryID: library.id) }
+                if showsRecentlyPlayed { TVMusicAlbumShelf(title: "Recently Played", list: recentlyPlayed) }
+                if showsMostPlayed { TVMusicAlbumShelf(title: "Most Played", list: mostPlayed) }
                 VStack(alignment: .leading, spacing: 24) {
                     Text("Recently Added").font(.title3.weight(.semibold))
                     TVMusicLoading(list: recent, empty: "No Albums")
@@ -488,16 +491,6 @@ private struct TVMusicSongShelf: View {
     let title: LocalizedStringKey
     let list: MusicPagedList<MusicSong>
 
-    static func list(libraryID: String, sort: MusicSort) -> MusicPagedList<MusicSong> {
-        MusicPagedList { _ in
-            let page = try await MusicAPI.call {
-                try await $0.getMusicTracks(credential: $1, authHeader: $2, libraryId: libraryID, sort: sort,
-                                            ascending: false, filter: .init(playedOnly: true), limit: 20)
-            }
-            return (page.tracks, page.tracks.count)
-        }
-    }
-
     var body: some View {
         if !list.items.isEmpty {
             VStack(alignment: .leading, spacing: 24) {
@@ -511,6 +504,39 @@ private struct TVMusicSongShelf: View {
                             }
                             .buttonStyle(TVCardButtonStyle())
                             .focusEffectDisabled()
+                        }
+                    }
+                    .padding(.vertical, 20)
+                }
+                .scrollClipDisabled()
+            }
+            .focusSection()
+        }
+    }
+}
+
+/// A row of albums this profile has played, newest or most often first.
+private struct TVMusicAlbumShelf: View {
+    let title: LocalizedStringKey
+    let list: MusicPagedList<MusicAlbum>
+
+    var body: some View {
+        if !list.items.isEmpty {
+            VStack(alignment: .leading, spacing: 24) {
+                Text(title).font(.title3.weight(.semibold))
+                ScrollView(.horizontal) {
+                    LazyHStack(alignment: .top, spacing: 40) {
+                        ForEach(list.items) { album in
+                            NavigationLink(value: MusicRoute.album(album)) {
+                                TVMusicTile(url: MusicAPI.artworkURL(album, width: 400), title: album.name, subtitle: album.albumArtist)
+                                    .frame(width: 240)
+                            }
+                            .buttonStyle(TVCardButtonStyle())
+                            .focusEffectDisabled()
+                            .contextMenu {
+                                Button("Play", systemImage: "play") { Task { TVMusicPresenter.shared.play(await MusicActions.albumSongs(album)) } }
+                                Button("Shuffle", systemImage: "shuffle") { Task { TVMusicPresenter.shared.shuffle(await MusicActions.albumSongs(album)) } }
+                            }
                         }
                     }
                     .padding(.vertical, 20)

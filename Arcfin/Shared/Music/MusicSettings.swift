@@ -42,6 +42,12 @@ enum MusicSettings {
     static let findsLyricsOnlineKey = "musicFindLyricsOnline"
     static let identifySongsKey = "musicIdentifySongs"
     static let appleMusicKey = "musicAppleMusic"
+    static let showsMadeForYouKey = "musicShowsMadeForYou"
+    static let showsRecentlyPlayedKey = "musicShowsRecentlyPlayed"
+    static let showsMostPlayedKey = "musicShowsMostPlayed"
+
+    static var showsRecentlyPlayed: Bool { defaults.object(forKey: showsRecentlyPlayedKey) as? Bool ?? true }
+    static var showsMostPlayed: Bool { defaults.object(forKey: showsMostPlayedKey) as? Bool ?? true }
 
     /// What's Playing? in Music, with ShazamKit. Off until it's turned on.
     static var identifiesSongs: Bool { PlatformMetrics.identifiesSongs && defaults.bool(forKey: identifySongsKey) }
