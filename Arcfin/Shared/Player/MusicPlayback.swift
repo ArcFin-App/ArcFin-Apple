@@ -267,6 +267,13 @@ final class MusicPlayback {
         player.stop()
     }
 
+    /// Stop from the mini player: the music ends and the saved queue goes too, so the bar
+    /// doesn't come back on the next launch.
+    func stopAndForgetQueue() {
+        stop()
+        try? FileManager.default.removeItem(at: Self.savedQueueURL)
+    }
+
     /// A command from a remote (the web app, the watch, another device) while no video is
     /// open. Returns false for what music has no use for, like subtitles.
     func apply(_ command: RemoteControl.Kind) -> Bool {
