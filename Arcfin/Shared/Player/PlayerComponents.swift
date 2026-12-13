@@ -100,7 +100,8 @@ struct PlayerSubtitleOverlay: View {
         GeometryReader { proxy in
             VStack {
                 Spacer()
-                SubtitleText(text: text, size: subtitleTextSize, color: subtitleTextColor, background: subtitleBackgroundStyle)
+                SubtitleText(text: text, size: subtitleTextSize, color: subtitleTextColor, background: subtitleBackgroundStyle,
+                             area: proxy.size)
                     .padding(.horizontal, 24)
                     .padding(.bottom, (isControlsVisible ? 110 : 32) + proxy.safeAreaInsets.bottom)
             }

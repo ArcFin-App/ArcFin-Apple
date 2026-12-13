@@ -104,3 +104,39 @@ struct ShowTrackMemoryTests {
         #expect(ShowTrackMemory.load(seriesID: "show 304") != nil)
     }
 }
+
+/// Subtitle sizes follow the picture, so they read the same on a phone, an iPad, a Mac and a TV.
+struct SubtitleSizeTests {
+    @Test("A landscape iPhone keeps the sizes it always had")
+    func phone() {
+        let phone = CGSize(width: 852, height: 393)
+        for size in SubtitleTextSize.allCases {
+            #expect(abs(size.fontSize(in: phone) - size.pointSize) < 1)
+        }
+    }
+
+    @Test("A TV and an iPad get text in proportion to the picture")
+    func largeScreens() {
+        let tv = CGSize(width: 1920, height: 1080)
+        let iPad = CGSize(width: 1376, height: 1032)
+        #expect(SubtitleTextSize.medium.fontSize(in: tv) > 45)
+        #expect(SubtitleTextSize.small.fontSize(in: tv) > SubtitleTextSize.extraLarge.pointSize)
+        #expect(SubtitleTextSize.medium.fontSize(in: iPad) > 30)
+    }
+
+    @Test("Each size is bigger than the one before it on a TV")
+    func steps() {
+        let tv = CGSize(width: 1920, height: 1080)
+        let sizes = SubtitleTextSize.allCases.map { $0.fontSize(in: tv) }
+        #expect(sizes == sizes.sorted())
+        #expect(sizes.last! - sizes.first! > 30)
+    }
+
+    @Test("Portrait sizes from the band the video fills, and never goes below the phone size")
+    func portraitAndSmall() {
+        let portraitIPad = CGSize(width: 1032, height: 1376)
+        #expect(SubtitleTextSize.medium.fontSize(in: portraitIPad) < 30)
+        #expect(SubtitleTextSize.medium.fontSize(in: CGSize(width: 393, height: 852)) == SubtitleTextSize.medium.pointSize)
+        #expect(SubtitleTextSize.large.fontSize(in: CGSize(width: 300, height: 200)) == SubtitleTextSize.large.pointSize)
+    }
+}
