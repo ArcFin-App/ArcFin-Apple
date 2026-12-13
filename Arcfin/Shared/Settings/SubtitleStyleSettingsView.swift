@@ -10,16 +10,20 @@ struct SubtitleStyleSettingsView: View {
     @AppStorage("subtitleTextSize") private var size = SubtitleTextSize.medium
     @AppStorage("subtitleTextColor") private var color = SubtitleTextColorOption.white
     @AppStorage("subtitleBackgroundStyle") private var background = SubtitleBackgroundStyle.outline
+    /// The screen's size, so the sample is the size the player shows it full screen.
+    @State private var screenArea = CGSize(width: 852, height: 393)
 
     var body: some View {
         SettingsForm {
             Section {
                 ZStack {
                     RoundedRectangle(cornerRadius: 8).fill(.black)
-                    SubtitleText(text: String(localized: "Like this."), size: size, color: color, background: background)
+                    SubtitleText(text: String(localized: "Like this."), size: size, color: color, background: background,
+                                 area: screenArea)
+                        .padding(.vertical, 20)
                 }
                 .frame(maxWidth: .infinity)
-                .frame(height: 90)
+                .frame(minHeight: 90)
                 .listRowInsets(EdgeInsets())
                 .listRowBackground(Color.clear)
             }
@@ -45,6 +49,10 @@ struct SubtitleStyleSettingsView: View {
         .arcfinListStyle()
         .screenBackground()
         .arcfinNavTitleLarge("Subtitle Style")
+        .onGeometryChange(for: CGSize.self) { proxy in
+            let size = proxy.size
+            return CGSize(width: max(size.width, size.height), height: min(size.width, size.height))
+        } action: { screenArea = $0 }
         // Casting, the TV's subtitles change along with the setting.
         .onChange(of: CastManager.SubtitleStyle.from(size: size, color: color, background: background)) { _, style in
             if CastManager.shared.isConnected { CastManager.shared.setSubtitleStyle(style) }
